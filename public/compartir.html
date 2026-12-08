@@ -8,9 +8,12 @@
   <meta name="theme-color" content="#0A0A0C">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="css/tokens.css">
-  <link rel="stylesheet" href="css/styles.css">
-  <link rel="stylesheet" href="css/vynk-components.css">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css?v=20261208">
+  <link rel="stylesheet" href="css/styles.css?v=20261208">
+  <link rel="stylesheet" href="css/vynk-components.css?v=20261208">
+  <link rel="stylesheet" href="css/vynk-unified.css?v=20261208">
+  <link rel="stylesheet" href="css/vynk-motion.css?v=20261208">
   <style>
     body {
       background: var(--canvas);
@@ -166,6 +169,33 @@
       </a>
     </div>
 
+    <!-- VYNK QR Print Poster Studio (1080x1520 PNG para mostrador / mesas / redes) -->
+    <section id="qr-poster-studio" class="card p-20 mt-16" aria-label="Estudio de Póster QR Imprimible" style="padding:22px;background:#121215;border:1px solid #2a2a2a;border-top-color:#3b3b3b;border-radius:20px;margin-top:20px;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.09), 0 20px 50px rgba(0,0,0,0.45)">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+        <div style="font-size:0.95rem;font-weight:700;color:#FFF;font-family:'Space Grotesk',sans-serif">Póster QR de Mostrador (Imprimible)</div>
+        <span class="ms-pill"><span class="ms-pill-label">PNG</span> 1080×1520</span>
+      </div>
+      <p style="font-size:0.82rem;color:rgba(255,255,255,0.68);line-height:1.45;margin:0 0 14px">
+        Genera un letrero QR en alta resolución listo para imprimir en tu negocio, recepción o compartir en historias.
+      </p>
+
+      <div id="qr-poster-themes" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px" role="radiogroup" aria-label="Estilo del póster QR">
+        <button type="button" class="ms-pill active" data-theme-id="obsidian" onclick="setQrPosterTheme('obsidian', this)" style="cursor:pointer">Obsidian</button>
+        <button type="button" class="ms-pill" data-theme-id="ivory" onclick="setQrPosterTheme('ivory', this)" style="cursor:pointer">Ivory</button>
+        <button type="button" class="ms-pill" data-theme-id="wine" onclick="setQrPosterTheme('wine', this)" style="cursor:pointer">Noir Wine</button>
+      </div>
+
+      <input type="text" id="qr-poster-cta" value="Escanea para ver menú, WhatsApp y ubicación" maxlength="72" aria-label="Texto del póster QR" style="width:100%;padding:10px 14px;border-radius:12px;background:#171717;border:1px solid #2a2a2a;color:#FFF;font-size:0.85rem;margin-bottom:14px">
+
+      <div style="display:flex;justify-content:center;margin-bottom:14px">
+        <canvas id="qr-poster-canvas" width="1080" height="1520" style="width:100%;max-width:260px;height:auto;border-radius:16px;box-shadow:0 16px 40px rgba(0,0,0,0.5)"></canvas>
+      </div>
+
+      <button type="button" id="btn-download-qr-poster" onclick="downloadQrPoster()" class="btn btn-primary btn-block" style="padding:14px">
+        Descargar Póster QR (PNG Alta Resolución)
+      </button>
+    </section>
+
     <!-- Official VYNK Badge Generator (Quiet Luxury Identity System) -->
     <div class="card p-20 mt-16" style="padding:22px;background:#0A0A0C;border:1px solid rgba(255,255,255,0.16);border-radius:20px;margin-top:20px;box-shadow:0 20px 50px rgba(0,0,0,0.5)">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
@@ -234,6 +264,7 @@
 <script src="js/config.js"></script>
 <script src="js/app.js"></script>
   <script src="js/vynk-icons.js"></script>
+  <script src="js/vynk-qr-poster.js"></script>
   <script>
     (function(){
       if (!checkAuth()) return;
