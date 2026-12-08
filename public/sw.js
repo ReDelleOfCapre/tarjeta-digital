@@ -1,4 +1,4 @@
-const CACHE = 'vynk-v6';
+const CACHE = 'vynk-v7';
 
 self.addEventListener('install', e => {
   self.skipWaiting();
@@ -18,6 +18,9 @@ self.addEventListener('fetch', e => {
   if (!e.request.url.startsWith('http://') && !e.request.url.startsWith('https://')) return;
 
   const url = new URL(e.request.url);
+
+  // Nunca interceptar mutaciones (POST/PUT/DELETE) ni endpoints de /api/
+  if (e.request.method !== 'GET' || url.pathname.startsWith('/api/')) return;
 
   // Network-first para garantizar diseño y funciones VYNK en tiempo real con fallback seguro
   e.respondWith(

@@ -12,6 +12,8 @@ async function loginDemo(page) {
 
 test.describe('VYNK AI Bio Studio (Editor + Gemini 4 + Deshacer)', () => {
   test('permite elegir tono, generar bio vía /api/intelligence/bio y deshacer al texto anterior', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', (e) => pageErrors.push(String(e)));
     await loginDemo(page);
 
     let capturedPayload = null;
@@ -30,7 +32,8 @@ test.describe('VYNK AI Bio Studio (Editor + Gemini 4 + Deshacer)', () => {
       });
     });
 
-    await page.goto('/editor.html', { waitUntil: 'domcontentloaded' });
+    await page.goto('/editor.html', { waitUntil: 'load' });
+    await page.waitForFunction(() => typeof window.generateAiBio === 'function' && typeof window.selectAiBioTone === 'function');
 
     const nameInput = page.locator('#nombre_perfil');
     const bioInput = page.locator('#bio_perfil');
