@@ -25,6 +25,8 @@
     <link rel="stylesheet" href="/css/vynk-cards.css">
     <link rel="stylesheet" href="/css/vynk-components.css">
     <link rel="stylesheet" href="/css/vynk-experience.css">
+    <link rel="stylesheet" href="/css/vynk-motion.css?v=20261208e">
+    <link rel="stylesheet" href="/css/vynk-unified.css?v=20261208f">
     <style>{{tema_css}}</style>
     <style>
         html, body { margin: 0; padding: 0; width: 100%; min-height: 100vh; }
@@ -126,6 +128,9 @@
                         <button type="button" class="share-btn is-accent" onclick="shareProfile()" data-action="compartir">
                             {{icon:shareIos}} Compartir
                         </button>
+                        <a id="btn-share-whatsapp" class="share-btn" href="https://wa.me/?text={{base_url}}/u/{{slug}}%3Futm_source%3Dwhatsapp%26utm_medium%3Dcard_share" target="_blank" rel="noopener" data-action="compartir_whatsapp">
+                            {{icon:messageCircle}} Reenviar por WhatsApp
+                        </a>
                     </div>
                 </div>
             </section>
@@ -155,7 +160,7 @@
                 </a>
                 <div class="vp-meta">
                     <span>{{icon:eye}} {{visitas}} visitas</span>
-                    <a href="{{base_url}}/">Hecho con {{icon:zap}} VYNK</a>
+                    <a id="vynk-viral-footer-link" href="{{base_url}}/?ref={{slug}}&amp;utm_source=card_footer&amp;utm_medium=viral" data-action="click_viral_footer">Hecho con {{icon:zap}} VYNK</a>
                 </div>
             </footer>
         </main>
@@ -494,5 +499,6 @@
             };
         })();
     </script>
+    <script src="/js/vynk-motion.js?v=20261208e" defer></script>
 </body>
 </html>
