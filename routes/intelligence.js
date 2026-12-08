@@ -5,10 +5,19 @@
 // ============================================
 
 const express = require('express');
+const rateLimit = require('express-rate-limit');
 const router = express.Router();
 const db = require('../database/db');
 const auth = require('../middleware/auth');
 const { VynkIntelligence } = require('../services/intelligence');
+
+const aiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Demasiadas solicitudes de IA. Intenta de nuevo en unos minutos.' }
+});
 
 // Analiza un perfil del usuario. Dos modos:
 //  - POST { perfil_id } → usa bloques/analytics reales de la DB (dashboard)
@@ -99,7 +108,7 @@ router.post('/analyze', auth, async (req, res) => {
 router.post('/design', auth, async (req, res) => {
   try {
     const experience = require('../shared/vynk-experience');
-    const perfilId = parseInt((req.body && req.body.perfil_id) || (req.query && req.body && req.query.perfil_id), 10) || null;
+    const perfilId = parseInt((req.body && req.body.perfil_id) || (req.query && req.query.perfil_id), 10) || null;
     let profile = (req.body && req.body.profile) || {};
     let blocks = (req.body && req.body.blocks) || [];
 
@@ -161,8 +170,8 @@ router.post('/palette', auth, async (req, res) => {
   }
 });
 
-// Genera una bio determinística para un perfil del usuario.
-router.post('/bio', auth, async (req, res) => {
+// Genera una bio inteligente (Gemini o fallback determinístico) para un perfil del usuario.
+router.post('/bio', auth, aiLimiter, async (req, res) => {
   try {
     const engine = new VynkIntelligence();
     const profile = (req.body && req.body.profile) || {};
@@ -174,8 +183,8 @@ router.post('/bio', auth, async (req, res) => {
   }
 });
 
-// Chat determinístico (soporte/asistente VYNK).
-router.post('/chat', auth, async (req, res) => {
+// Chat inteligente (soporte/asistente VYNK con Gemini o fallback determinístico).
+router.post('/chat', auth, aiLimiter, async (req, res) => {
   try {
     const engine = new VynkIntelligence();
     const message = (req.body && req.body.message) || '';

@@ -1,0 +1,140 @@
+/* ==========================================================================
+   VYNK — Motion & Visual Hierarchy Layer (vynk-motion.css)
+   Crafted with Learclass Visual Design (3-level hierarchy, golden-ratio
+   rhythm, WCAG figure-ground contrast) + Motion Hub / Emil Design Eng
+   (hardware-accelerated spring curves, tactile press, metallic card sheen).
+   ========================================================================== */
+
+:root {
+  --vynk-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --vynk-spring-bounce: cubic-bezier(0.2, 0.9, 0.25, 1.15);
+  --vynk-duration-fast: 160ms;
+  --vynk-duration-base: 260ms;
+  --vynk-duration-slow: 460ms;
+}
+
+/* ---------- Hero 3D metallic sheen on .card-mock (Motion Hub) ---------- */
+.card-mock {
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  will-change: transform;
+}
+
+.card-mock::after {
+  content: "";
+  position: absolute;
+  inset: -40% -80%;
+  background: linear-gradient(
+    115deg,
+    transparent 42%,
+    rgba(255, 255, 255, 0.09) 49%,
+    rgba(255, 255, 255, 0.16) 50%,
+    rgba(255, 255, 255, 0.06) 52%,
+    transparent 58%
+  );
+  transform: translateX(-35%);
+  transition: transform 700ms var(--vynk-spring);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-mock:hover::after {
+    transform: translateX(35%);
+  }
+}
+
+/* ---------- Learclass Figure-Ground Contrast on Showcase Filter Tabs ---------- */
+.carousel-filter-tabs .carousel-tab {
+  background: var(--paper, #FFFFFF) !important;
+  color: var(--ink-soft, #4B5563) !important;
+  border: 1px solid var(--line, rgba(29, 29, 31, 0.12)) !important;
+  box-shadow: 0 2px 8px -4px rgba(23, 59, 99, 0.12);
+  transition: transform var(--vynk-duration-fast) var(--vynk-spring),
+              background var(--vynk-duration-fast) ease,
+              color var(--vynk-duration-fast) ease,
+              border-color var(--vynk-duration-fast) ease,
+              box-shadow var(--vynk-duration-fast) ease;
+}
+
+.carousel-filter-tabs .carousel-tab:hover {
+  color: var(--ink, #1D1D1F) !important;
+  border-color: var(--accent-deep, #0F2C4E) !important;
+  transform: translateY(-1px);
+}
+
+.carousel-filter-tabs .carousel-tab.active {
+  background: var(--accent-deep, #0F2C4E) !important;
+  color: #FFFFFF !important;
+  border-color: transparent !important;
+  box-shadow: 0 10px 22px -10px rgba(23, 59, 99, 0.55);
+}
+
+.carousel-filter-tabs .carousel-tab:active {
+  transform: scale(0.97);
+}
+
+/* ---------- Showcase Cards (Optical Depth & Smooth Lift) ---------- */
+.showcase-card-item {
+  transition: transform var(--vynk-duration-base) var(--vynk-spring),
+              box-shadow var(--vynk-duration-base) var(--vynk-spring),
+              border-color var(--vynk-duration-fast) ease !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .showcase-card-item:hover {
+    transform: translateY(-6px);
+    border-color: rgba(255, 255, 255, 0.24) !important;
+    box-shadow: 0 22px 44px -16px rgba(0, 0, 0, 0.55) !important;
+  }
+}
+
+.showcase-card-item:active {
+  transform: scale(0.985);
+}
+
+/* ---------- Dashboard Tactile Cards & Buttons ---------- */
+.dashboard-page .card,
+.dashboard-page .profile-card,
+.dashboard-page .stat-card,
+.dashboard-page .action-btn,
+.dashboard-page button {
+  transition: transform var(--vynk-duration-fast) var(--vynk-spring),
+              border-color var(--vynk-duration-fast) ease,
+              box-shadow var(--vynk-duration-base) var(--vynk-spring),
+              background var(--vynk-duration-fast) ease;
+}
+
+.dashboard-page button:active,
+.dashboard-page .action-btn:active {
+  transform: scale(0.975);
+}
+
+/* ---------- Global Keyboard Accessibility (WCAG AA) ---------- */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent, #173B63);
+  outline-offset: 2px;
+}
+
+.dashboard-page a:focus-visible,
+.dashboard-page button:focus-visible {
+  outline-color: #E8A33D;
+}
+
+/* ---------- Reduced Motion Safety ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .card-mock::after,
+  .showcase-card-item,
+  .carousel-filter-tabs .carousel-tab,
+  .dashboard-page .card,
+  .dashboard-page .profile-card,
+  .dashboard-page .stat-card,
+  .dashboard-page button {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}

@@ -33,9 +33,9 @@ test('intelligence: analiza el estado del editor sin mocks y propone mejoras rea
   expect(res.ok()).toBeTruthy();
   const data = await res.json();
 
-  // Proveedor activo = determinístico (sin LLM).
-  expect(data.provider).toBe('deterministic');
-  expect(data.providerKind).toBe('deterministic');
+  // Proveedor activo: determinístico por defecto o gemini si VYNK_AI_PROVIDER=gemini está configurado.
+  expect(['deterministic', 'gemini']).toContain(data.provider);
+  expect(['deterministic', 'llm']).toContain(data.providerKind);
 
   // Score 0-100 con desglose real.
   expect(data.score.score).toBeGreaterThanOrEqual(0);

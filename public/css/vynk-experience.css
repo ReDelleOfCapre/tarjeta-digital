@@ -220,3 +220,46 @@
   [data-exp-archetype] .comp-section[data-exp-grid="grid-2"] .exp-block,
   [data-exp-archetype] .exp-grid-2 > .exp-block { width: 100%; }
 }
+
+/* ------------------------------------------------------------------------
+   Tactile micro-interactions & keyboard accessibility (emil-design-eng)
+   ------------------------------------------------------------------------ */
+[data-exp-archetype] .block-wrapper > a,
+[data-exp-archetype] .row-item,
+[data-exp-archetype] .comp-hero-cta,
+[data-exp-archetype] .bento-hero-card {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 180ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  [data-exp-archetype] .block-wrapper > a:hover,
+  [data-exp-archetype] .row-item:hover,
+  [data-exp-archetype] .comp-hero-cta:hover {
+    transform: translateY(-2px);
+  }
+}
+
+[data-exp-archetype] .block-wrapper > a:active,
+[data-exp-archetype] .row-item:active,
+[data-exp-archetype] .comp-hero-cta:active {
+  transform: scale(0.985);
+}
+
+[data-exp-archetype] a:focus-visible,
+[data-exp-archetype] button:focus-visible {
+  outline: 2px solid var(--primary, #173B63);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-exp-archetype] .block-wrapper > a,
+  [data-exp-archetype] .row-item,
+  [data-exp-archetype] .comp-hero-cta,
+  [data-exp-archetype] .bento-hero-card {
+    transition: none !important;
+    transform: none !important;
+  }
+}

@@ -7,10 +7,12 @@
     "start": "node server.js",
     "build": "echo 'Build successful'",
     "dev": "node --watch server.js",
+    "motion": "node utils/motion-hub.js",
     "test": "npx playwright test",
     "prepush": "npx playwright test"
   },
   "dependencies": {
+    "@google/genai": "^3.7.0",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "dotenv": "^16.3.1",
