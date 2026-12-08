@@ -95,6 +95,16 @@ function createClientScript(locations) {
   const $ = function (sel) { return root.querySelector(sel); };
   const state = { selectedId: 0 };
 
+  // Escape HTML en el navegador: los datos de ubicación provienen del dueño
+  // del perfil y nunca deben inyectarse sin escapar (Stored XSS).
+  const esc = function (s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  };
+
   function destUrl(loc) {
     if (loc.url && loc.url.indexOf('http') === 0) return loc.url;
     const q = (loc.la && loc.ln) ? loc.la + ',' + loc.ln : encodeURIComponent(loc.a || loc.n);
@@ -107,12 +117,12 @@ function createClientScript(locations) {
   }
 
   function ticketHtml(loc) {
-    return '<div class="vmap-ticket-name">' + loc.n + '</div>'
-      + '<div class="vmap-ticket-row">' + '${icon('mapPin')}' + '<span>' + (loc.a || 'Ubicación registrada') + '</span></div>'
-      + (loc.h ? '<div class="vmap-ticket-row">' + '${icon('clock')}' + '<span>' + loc.h + '</span></div>' : '')
+    return '<div class="vmap-ticket-name">' + esc(loc.n) + '</div>'
+      + '<div class="vmap-ticket-row">' + '${icon('mapPin')}' + '<span>' + esc(loc.a || 'Ubicación registrada') + '</span></div>'
+      + (loc.h ? '<div class="vmap-ticket-row">' + '${icon('clock')}' + '<span>' + esc(loc.h) + '</span></div>' : '')
       + '<div class="vmap-actions">'
-      + '<a class="vmap-btn vmap-btn-primary" href="' + destUrl(loc) + '" target="_blank" rel="noopener" data-action="click_mapa">' + '${icon('navigation')}' + ' Cómo llegar</a>'
-      + (loc.p ? '<a class="vmap-btn vmap-btn-ghost" href="tel:' + loc.p + '">' + '${icon('phone')}' + ' Llamar</a>' : '')
+      + '<a class="vmap-btn vmap-btn-primary" href="' + esc(destUrl(loc)) + '" target="_blank" rel="noopener" data-action="click_mapa">' + '${icon('navigation')}' + ' Cómo llegar</a>'
+      + (loc.p ? '<a class="vmap-btn vmap-btn-ghost" href="tel:' + esc(loc.p) + '">' + '${icon('phone')}' + ' Llamar</a>' : '')
       + '</div>';
   }
 
@@ -121,7 +131,7 @@ function createClientScript(locations) {
     if (!tabs || LOCS.length <= 1) { if (tabs) tabs.style.display = 'none'; return; }
     tabs.innerHTML = LOCS.map(function (l) {
       const active = l.i === state.selectedId ? ' is-active' : '';
-      return '<button type="button" class="vmap-tab' + active + '" data-idx="' + l.i + '">' + '${icon('mapPin')}' + l.n + '</button>';
+      return '<button type="button" class="vmap-tab' + active + '" data-idx="' + esc(l.i) + '">' + '${icon('mapPin')}' + esc(l.n) + '</button>';
     }).join('');
     tabs.querySelectorAll('.vmap-tab').forEach(function (btn) {
       btn.addEventListener('click', function () {

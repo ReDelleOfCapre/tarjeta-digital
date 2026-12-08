@@ -42,10 +42,13 @@ function normalizePhone(phone) {
 }
 
 function isOwner(telefono, email) {
-  if (email && email.toLowerCase().includes('gpprzrom')) return true;
+  // Comparación EXACTA (nunca substring): evita que un atacante registre
+  // un email/teléfono que contenga el dato del dueño y reciba role admin.
+  const ownerEmail = (process.env.OWNER_EMAIL || 'gpprzrom@gmail.com').toLowerCase().trim();
+  const normEmail = (email || '').toLowerCase().trim();
+  if (ownerEmail && normEmail === ownerEmail) return true;
   const ownerNum = (process.env.OWNER_PHONE || '522311556138').replace(/[^0-9]/g, '');
   const norm = normalizePhone(telefono || '');
-  if (norm && norm.includes('2311556138')) return true;
   if (ownerNum && norm === ownerNum) return true;
   return false;
 }
@@ -251,10 +254,11 @@ router.post('/registro', rateLimit(10, 15 * 60 * 1000), [
     }
 
     const password_hash = await bcrypt.hash(password, 10);
-    const ownerDetected = isOwner(telefonoNorm, email);
     const plan = 'paid';
-    const plan_expira = ownerDetected ? null : new Date(Date.now() + 30*24*60*60*1000).toISOString();
-    const role = ownerDetected ? 'admin' : 'user';
+    const plan_expira = new Date(Date.now() + 30*24*60*60*1000).toISOString();
+    // Nuevos registros NUNCA nacen como admin: el role lo otorga solo el login
+    // del dueño verificado con isOwner() (comparación exacta).
+    const role = 'user';
     const termsAccepted = legal_aceptado ? true : false;
 
     const result = await db.prepare(
