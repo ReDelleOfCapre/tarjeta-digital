@@ -213,6 +213,44 @@ app.get(['/health', '/api/health'], (req, res) => {
   });
 });
 
+// Dynamic XML Sitemap (SEO + GEO indexación de perfiles públicos)
+app.get('/sitemap.xml', async (req, res) => {
+  const proto = (req.headers['x-forwarded-proto'] || req.protocol || 'https').split(',')[0].trim();
+  const host = req.get('host') || 'localhost:3000';
+  const base = (process.env.BASE_URL || `${proto}://${host}`).replace(/\/+$/, '');
+  const xmlEsc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+  const urls = [
+    { loc: `${base}/`, priority: '1.0', changefreq: 'weekly' },
+    { loc: `${base}/planes.html`, priority: '0.8', changefreq: 'weekly' },
+    { loc: `${base}/privacidad`, priority: '0.3', changefreq: 'monthly' },
+    { loc: `${base}/terminos`, priority: '0.3', changefreq: 'monthly' }
+  ];
+
+  try {
+    const { db } = require('./database/db');
+    const rows = await db.prepare('SELECT slug FROM perfiles WHERE slug IS NOT NULL AND slug <> ? ORDER BY id DESC LIMIT 500').all('');
+    (rows || []).forEach((r) => {
+      if (r && r.slug) {
+        urls.push({ loc: `${base}/u/${encodeURIComponent(r.slug)}`, priority: '0.7', changefreq: 'weekly' });
+      }
+    });
+  } catch (_) {
+    // Fallback limpio con URLs estáticas si la BD no responde
+  }
+
+  const xml = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...urls.map((u) => `  <url><loc>${xmlEsc(u.loc)}</loc><changefreq>${u.changefreq}</changefreq><priority>${u.priority}</priority></url>`),
+    '</urlset>'
+  ].join('\n');
+
+  res.set('Content-Type', 'application/xml; charset=utf-8');
+  res.set('Cache-Control', 'public, max-age=3600');
+  res.status(200).send(xml);
+});
+
 // =============================================
 // Archivos estáticos (Cache-Control optimizado)
 // =============================================

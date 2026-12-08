@@ -1,0 +1,20 @@
+# VYNK — Identidad Digital Inteligente (QR + NFC + IA)
+
+> VYNK es una plataforma web mobile-first para crear tarjetas de contacto digitales compartibles por código QR, enlace corto (`/u/<slug>`) y tarjetas físicas NFC, con descarga `.vcf`, analítica en tiempo real y asistente de IA con Gemini 4.
+
+## Páginas Principales
+- [Inicio](/) — Presentación del producto, showcase interactivo por industria y creación de cuenta gratuita.
+- [Planes y Tarjetas NFC](/planes.html) — Comparativa de plan gratuito, VYNK Pro y tarjetas físicas NFC.
+- [Aviso de Privacidad](/privacidad) — Política de tratamiento de datos personales.
+- [Términos y Condiciones](/terminos) — Condiciones de uso de la plataforma.
+
+## Capacidades Clave
+- Perfiles digitales SSR en `/u/<slug>` con Schema.org JSON-LD (`Person`, `LocalBusiness`, `Restaurant`, `Event`) y Open Graph.
+- Descarga de contacto `.vcf` compatible con iOS y Android sin instalar apps.
+- VYNK AI Bio Studio y VYNK Copilot impulsados por Gemini 4 (`gemini-4-hydrogen`).
+- Estudio de Póster QR imprimible (`1080×1520 PNG`), generador de enlaces UTM y firmas de correo HTML para Gmail/Outlook.
+- Analíticas con exportación CSV y reportes ejecutivos imprimibles.
+
+## Rastreo e Indexación
+- [Sitemap XML](/sitemap.xml)
+- [Robots.txt](/robots.txt)

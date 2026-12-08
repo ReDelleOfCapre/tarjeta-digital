@@ -31,3 +31,6 @@ Allow: /
 Allow: /u/
 Disallow: /api/
 Disallow: /admin
+
+Sitemap: /sitemap.xml
+
