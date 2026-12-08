@@ -510,3 +510,141 @@ button,
   cursor: wait;
 }
 
+
+/* ---------- MotionHub + /animate + Scenes Light Sweep Additions ---------- */
+@property --vynk-beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.pass-hero {
+  position: relative;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transition: transform 260ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.pass-hero::after {
+  content: "";
+  position: absolute;
+  inset: -40% -80%;
+  background: linear-gradient(
+    112deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.12) 48%,
+    rgba(255, 255, 255, 0.24) 50%,
+    rgba(255, 255, 255, 0.06) 52%,
+    transparent 65%
+  );
+  transform: translateX(-65%) rotate(12deg);
+  pointer-events: none;
+  animation: vynk-light-sweep 6s cubic-bezier(0.23, 1, 0.32, 1) 0.5s infinite;
+}
+
+@keyframes vynk-light-sweep {
+  0%   { transform: translateX(-65%) rotate(12deg); opacity: 0; }
+  12%  { opacity: 1; }
+  38%  { transform: translateX(65%) rotate(12deg); opacity: 0; }
+  100% { transform: translateX(65%) rotate(12deg); opacity: 0; }
+}
+
+.exp-block--hero .block-wrapper > a,
+.exp-block--hero .bento-hero-card,
+.vynk-beam-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.exp-block--hero .block-wrapper > a::before,
+.exp-block--hero .bento-hero-card::before,
+.vynk-beam-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--vynk-beam-angle, 0deg),
+    transparent 0deg,
+    transparent 270deg,
+    var(--accent, #7faee8) 320deg,
+    #ffffff 345deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: vynk-beam-spin 4.8s linear infinite;
+}
+
+@keyframes vynk-beam-spin {
+  to { --vynk-beam-angle: 360deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pass-hero::after,
+  .exp-block--hero .block-wrapper > a::before,
+  .exp-block--hero .bento-hero-card::before,
+  .vynk-beam-card::before {
+    animation: none !important;
+  }
+}
+
+/* ---------- Global Showcase, Mockup & Plan Pro Motion ---------- */
+.card-mock,
+.plan.pro,
+.showcase-card-item {
+  position: relative;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transition: transform 240ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 240ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.card-mock::after,
+.plan.pro::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--vynk-beam-angle, 0deg),
+    transparent 0deg,
+    transparent 275deg,
+    rgba(127, 174, 232, 0.85) 325deg,
+    #ffffff 348deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: vynk-beam-spin 5.4s linear infinite;
+}
+
+.showcase-card-item::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.12),
+    transparent 70%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+.showcase-card-item:hover::before {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-mock::after,
+  .plan.pro::after {
+    animation: none !important;
+  }
+}

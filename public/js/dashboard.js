@@ -626,8 +626,9 @@ window.executeCreatePerfil = async function(e) {
       var fotoUrl = p.foto_url
         ? (p.foto_url.startsWith('http') || p.foto_url.startsWith('data:image') ? p.foto_url : (p.foto_url.startsWith('/') ? p.foto_url : '/' + p.foto_url))
         : '';
+      var avatarFallbackSvg = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44"><rect width="44" height="44" rx="22" fill="#181B22"/><text x="22" y="27" text-anchor="middle" fill="#F8FAFC" font-family="sans-serif" font-size="16" font-weight="700">' + initials + '</text></svg>');
       var avatarHtml = fotoUrl
-        ? '<div class="avatar avatar-md" style="border:1px solid var(--border-hairline);border-radius:50%;flex-shrink:0;width:44px;height:44px;overflow:hidden"><img src="' + fotoUrl + '" alt="" style="width:100%;height:100%;object-fit:cover" onerror="this.onerror=null;this.src=\'/img/default-avatar.png\';"></div>'
+        ? '<div class="avatar avatar-md" style="border:1px solid var(--border-hairline);border-radius:50%;flex-shrink:0;width:44px;height:44px;overflow:hidden"><img src="' + fotoUrl + '" alt="" style="width:100%;height:100%;object-fit:cover" onerror="this.onerror=null;this.src=\'' + avatarFallbackSvg + '\';"></div>'
         : '<div class="avatar avatar-md" style="background:rgba(255,255,255,0.08);border:1px solid var(--border-hairline);border-radius:50%;flex-shrink:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--text-primary)">' + initials + '</div>';
 
       // Miniatura de vista previa del perfil (§28) y swatch de color de tema (§30).
@@ -638,7 +639,7 @@ window.executeCreatePerfil = async function(e) {
       var previewHtml =
         '<div style="width:56px;flex-shrink:0;border-radius:10px;overflow:hidden;background:' + color + ';aspect-ratio:9/18;padding:7px 5px;box-shadow:0 6px 18px rgba(0,0,0,0.35)">' +
           (fotoUrl
-            ? '<img src="' + fotoUrl + '" alt="" style="width:22px;height:22px;border-radius:50%;object-fit:cover;margin:0 auto;display:block;border:1.5px solid rgba(255,255,255,0.7)">'
+            ? '<img src="' + fotoUrl + '" alt="" style="width:22px;height:22px;border-radius:50%;object-fit:cover;margin:0 auto;display:block;border:1.5px solid rgba(255,255,255,0.7)" onerror="this.onerror=null;this.src=\'' + avatarFallbackSvg + '\';">'
             : '<div style="width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,0.35);margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff">' + initials + '</div>') +
           '<div style="height:5px;background:rgba(255,255,255,0.85);border-radius:3px;margin-top:6px"></div>' +
           '<div style="height:4px;width:70%;background:rgba(255,255,255,0.55);border-radius:3px;margin-top:4px"></div>' +

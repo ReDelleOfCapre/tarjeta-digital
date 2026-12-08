@@ -63,6 +63,8 @@
 
   if (nombre) {
     shareNombre.textContent = nombre;
+  } else if (shareNombre) {
+    shareNombre.textContent = slug;
   }
   if (tipo) {
     shareTipo.textContent = tipo;

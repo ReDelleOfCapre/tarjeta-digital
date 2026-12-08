@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="css/styles.css?v=20261208">
   <link rel="stylesheet" href="css/vynk-components.css?v=20261208">
   <link rel="stylesheet" href="css/vynk-motion.css?v=20261208">
-  <link rel="stylesheet" href="css/vynk-unified.css?v=20261208">
+  <link rel="stylesheet" href="css/vynk-unified.css?v=20261208e">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.3.1/dist/driver.css">
   <script src="https://cdn.jsdelivr.net/npm/driver.js@1.3.1/dist/driver.js.iife.js"></script>
   <style>
@@ -213,7 +213,7 @@
     /* ---------- Glassmorphic Floating VYNK AI (discreet, premium) ---------- */
     #chat-bubble {
       position: fixed;
-      bottom: 24px;
+      bottom: 84px;
       right: 24px;
       z-index: 999;
       width: 54px;
@@ -762,12 +762,13 @@
         max-width: 100%;
       }
       #chat-bubble {
-        bottom: 16px;
+        bottom: 76px;
         right: 16px;
         width: 48px;
         height: 48px;
       }
     }
+    .dashboard-page { padding-bottom: 100px !important; }
   </style>
 </head>
 <body class="dashboard-page">
@@ -917,7 +918,7 @@
                 <div style="width:40px;height:40px;border-radius:12px;background:var(--vynk-accent);display:flex;align-items:center;justify-content:center;color:#FFF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:1.15em;height:1.15em"><path d="M12 5v14M5 12h14"/></svg></div>
                 <div>
                   <div style="font-size:1.02rem;font-weight:700;color:var(--vynk-text)">Crear Nueva Identidad Digital</div>
-                  <div style="font-size:0.8rem;color:var(--vynk-text-tertiary)">Diseñá visualmente y guarda tu link y QR al instante</div>
+                  <div style="font-size:0.8rem;color:var(--vynk-text-tertiary)">Diseña visualmente y guarda tu link y QR al instante</div>
                 </div>
               </div>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:1.2em;height:1.2em;color:var(--vynk-text-tertiary);flex-shrink:0"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -1416,7 +1417,7 @@
     </div>
   </div>
 
-  <aside class="quick-resume-bar" style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:90;background:rgba(18,22,27,0.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.16);padding:10px 20px;border-radius:100px;display:flex;align-items:center;gap:16px;box-shadow:0 12px 40px rgba(0,0,0,0.6);max-width:calc(100vw - 140px)">
+  <aside class="quick-resume-bar hidden" aria-hidden="true" style="display:none!important">
     <div style="display:flex;align-items:center;gap:8px;font-size:0.82rem;color:#fff;font-weight:600">
       <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#34C759;box-shadow:0 0 8px rgba(52,199,89,0.5)"></span>
       <span>Autosave activado · tus cambios no se pierden</span>
@@ -1451,8 +1452,9 @@
   <script src="js/config.js"></script>
   <script src="js/app.js"></script>
   <script src="js/vynk-icons.js"></script>
-  <script src="js/dashboard.js"></script>
+  <script src="js/dashboard.js?v=20261208b"></script>
   <script src="js/dashboard-intelligence.js"></script>
   <script src="js/vynk-copilot.js"></script>
+  <script src="js/vynk-motion.js?v=20261208e" defer></script>
 </body>
 </html>

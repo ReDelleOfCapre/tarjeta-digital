@@ -327,12 +327,15 @@
       var baseUrl = location.origin;
       var profileUrl = baseUrl + '/u/' + slug;
 
+      document.getElementById('share-name').textContent = slug;
       api('/perfiles').then(function(data) {
         var perfiles = Array.isArray(data) ? data : (data.perfiles || []);
         var perfil = perfiles.find(function(p) { return p.id == id; });
-        if (perfil) {
+        if (perfil && perfil.nombre_perfil) {
           document.getElementById('share-name').textContent = perfil.nombre_perfil;
         }
+      }).catch(function() {
+        document.getElementById('share-name').textContent = slug;
       });
 
       // Apple 3D Tilt Hologram Effect
@@ -355,7 +358,23 @@
       document.getElementById('btn-vcard').href = '/api/perfiles/' + slug + '/vcard';
 
       var qrImg = document.getElementById('qr-img');
-      qrImg.src = '/api/perfiles/' + slug + '/qr';
+      var qrSkeleton = document.getElementById('qr-skeleton');
+      function showQrImage() {
+        if (qrSkeleton) qrSkeleton.style.display = 'none';
+        if (qrImg) qrImg.style.display = 'block';
+      }
+      if (qrImg) {
+        qrImg.onload = showQrImage;
+        qrImg.onerror = function() {
+          if (qrSkeleton) {
+            qrSkeleton.textContent = 'No se pudo cargar el QR';
+            qrSkeleton.style.display = 'grid';
+            qrSkeleton.style.placeItems = 'center';
+          }
+        };
+        qrImg.src = '/api/perfiles/' + slug + '/qr';
+        if (qrImg.complete && qrImg.naturalWidth > 0) showQrImage();
+      }
       document.getElementById('btn-qr-download').href = '/api/perfiles/' + slug + '/qr';
 
       window.copyLink = function() {

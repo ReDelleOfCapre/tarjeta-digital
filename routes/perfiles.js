@@ -591,7 +591,12 @@ async function perfilPublicoHandler(req, res) {
     let tags_parts = [];
     if (perfil.tipo) tags_parts.push(escapeHtml(stripEmoji(perfil.tipo)));
     if (perfil.pronombres) tags_parts.push(escapeHtml(stripEmoji(perfil.pronombres)));
-    if (perfil.lugar_estudio) tags_parts.push('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:0.9em;height:0.9em;vertical-align:-0.1em"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg> ' + escapeHtml(stripEmoji(perfil.lugar_estudio)));
+    if (perfil.lugar_estudio) {
+      const lugarIcon = perfil.tipo === 'negocio'
+        ? iconUtil.icon('mapPin')
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:0.9em;height:0.9em;vertical-align:-0.1em"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>';
+      tags_parts.push(lugarIcon + ' ' + escapeHtml(stripEmoji(perfil.lugar_estudio)));
+    }
     if (perfil.cumpleanos) tags_parts.push('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:0.9em;height:0.9em;vertical-align:-0.1em"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> ' + escapeHtml(stripEmoji(perfil.cumpleanos)));
     const tags_html = tags_parts.length > 0
       ? `<div class="tags">${tags_parts.map(t => `<span class="tag">${t}</span>`).join('')}</div>`

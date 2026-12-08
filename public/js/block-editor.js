@@ -1605,7 +1605,17 @@
             orden: block.orden
           });
           if (block.id) {
-            return api("/bloques/" + block.id, { method: "PUT", body: body });
+            return api("/bloques/" + block.id, { method: "PUT", body: body }).catch(function (err) {
+              if (err && (err.status === 404 || (err.error && /no encontrado/i.test(err.error)))) {
+                return api("/perfiles/" + perfilId + "/bloques", {
+                  method: "POST",
+                  body: body
+                }).then(function (created) {
+                  if (created && created.id) block.id = created.id;
+                });
+              }
+              throw err;
+            });
           }
           return api("/perfiles/" + perfilId + "/bloques", {
             method: "POST",

@@ -163,14 +163,15 @@
     var i = 0;
     for (var key in eventos) {
       if (key !== 'visita') { // Don't count normal visits as interactions
-        interaccionesTotal += eventos[key];
+        var count = Number(eventos[key]) || 0;
+        interaccionesTotal += count;
         
         eventsLabels.push(formatEventName(key));
-        eventsData.push(eventos[key]);
+        eventsData.push(count);
         eventsBgColors.push(chartColors[i % chartColors.length]);
 
-        if (eventos[key] > maxEventCount) {
-          maxEventCount = eventos[key];
+        if (count > maxEventCount) {
+          maxEventCount = count;
           topEvent = key;
         }
         i++;
@@ -191,11 +192,13 @@
     
     // Reverse array to show oldest first if API returns descending, or just map if it's already ascending
     tendencia.forEach(function(item) {
-      // Format date: YYYY-MM-DD to DD/MM
-      var dateParts = item.fecha.split('-');
-      var formattedDate = dateParts.length === 3 ? dateParts[2] + '/' + dateParts[1] : item.fecha;
+      var rawFecha = item.fecha instanceof Date
+        ? item.fecha.toISOString().slice(0, 10)
+        : String(item.fecha || '').slice(0, 10);
+      var dateParts = rawFecha.split('-');
+      var formattedDate = dateParts.length === 3 ? dateParts[2] + '/' + dateParts[1] : rawFecha;
       lineLabels.push(formattedDate);
-      lineData.push(item.visitas);
+      lineData.push(Number(item.visitas) || 0);
     });
 
     renderLineChart(lineLabels, lineData);

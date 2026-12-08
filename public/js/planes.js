@@ -32,9 +32,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const action = target.getAttribute('data-action');
     if (action === 'goto-dashboard') {
       window.location.href = '/dashboard.html';
+    } else if (action === 'open-transfer') {
+      openPaymentModal();
     } else if (action === 'buy-pro') {
       if (typeof buyProduct === 'function') {
-        buyProduct('plan_pro', 'Plan VYNK Pro', 149, 'subscription', target);
+        Promise.resolve(buyProduct('plan_pro', 'Plan VYNK Pro', 149, 'subscription', target)).then((ok) => {
+          if (ok === false) openPaymentModal();
+        });
       } else {
         openPaymentModal();
       }

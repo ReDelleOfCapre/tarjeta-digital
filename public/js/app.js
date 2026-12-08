@@ -137,17 +137,19 @@ window.buyProduct = async function(productId, title, price, type, btnElement) {
 
     if (res && res.url) {
       window.location.href = res.url;
+      return true;
     } else {
       throw new Error('No se pudo generar la sesión de Stripe');
     }
   } catch (err) {
     console.error('❌ Error iniciando checkout:', err);
-    showToast(err.error || 'Error conectando con Stripe', 'error');
+    showToast(err.error || 'Stripe no disponible — usa Transferencia SPEI', 'info');
     if (btn) {
       btn.disabled = false;
       btn.classList.remove('loading');
       btn.innerHTML = originalHtml;
     }
+    return false;
   }
 };
 

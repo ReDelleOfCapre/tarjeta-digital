@@ -12,6 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/vynk-motion.css?v=20261208">
   <link rel="stylesheet" href="css/styles.css">
   <style>
     :root {
@@ -123,14 +124,16 @@
     }
     .pro-badge {
       position: absolute;
-      top: -12px;
-      right: 20px;
-      background: var(--peach);
-      color: var(--ink);
+      top: 14px;
+      right: 16px;
+      background: linear-gradient(135deg, #7C3AED, #5B21B6);
+      color: #FFFFFF !important;
+      border: 1px solid rgba(255, 255, 255, 0.22);
       padding: 4px 12px;
-      border-radius: 20px;
-      font-size: 0.8rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
       font-weight: 700;
+      letter-spacing: 0.03em;
     }
     .plan-name {
       font-size: 1.5rem;
@@ -192,37 +195,44 @@
     }
     
     /* Modal styles */
-    .modal {
+    #paymentModal.modal {
       display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(0,0,0,0.8);
-      backdrop-filter: blur(5px);
-      z-index: 1000;
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100dvh !important;
+      max-width: none !important;
+      max-height: none !important;
+      overflow: hidden !important;
+      background: rgba(5, 6, 10, 0.80) !important;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      z-index: 9999 !important;
       align-items: center;
       justify-content: center;
+      padding: 20px;
+      box-sizing: border-box;
     }
-    .modal.active {
-      display: flex;
+    #paymentModal.modal.active {
+      display: flex !important;
     }
-    .modal-content {
-      background: var(--bg-dark);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 16px;
-      padding: 2rem;
-      width: 90%;
+    #paymentModal .modal-content {
+      background: #111318;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 20px;
+      padding: 24px;
+      width: 100%;
       max-width: 500px;
-      max-height: 90vh;
+      max-height: 86dvh;
       overflow-y: auto;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
     }
     .modal-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 1.5rem;
+      gap: 16px;
+      margin-bottom: 1.25rem;
     }
     .close-modal {
       background: none;
@@ -232,18 +242,22 @@
       cursor: pointer;
     }
     .bank-details {
-      background: var(--card-bg);
-      padding: 1.5rem;
-      border-radius: 8px;
-      margin-bottom: 1.5rem;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 16px;
+      border-radius: 14px;
+      margin-bottom: 1.25rem;
     }
     .bank-details p {
-      margin: 0.5rem 0;
+      margin: 0.45rem 0;
       display: flex;
       justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
     }
     .bank-details strong {
-      color: var(--primary);
+      color: #A78BFA;
     }
     .form-group {
       margin-bottom: 1.5rem;
@@ -290,6 +304,7 @@
       display: none;
     }
   </style>
+  <link rel="stylesheet" href="css/vynk-unified.css?v=20261208e">
 </head>
 <body>
   <nav class="navbar">
@@ -348,6 +363,7 @@
         <li>Soporte prioritario</li>
       </ul>
       <button class="btn btn-primary liquid-btn" id="btn-pro-plan" data-action="buy-pro" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;font-weight:700"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:1em;height:1em;vertical-align:-0.15em"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg> Contratar Pro con Stripe ($149 MXN)</button>
+      <button class="btn btn-ghost" id="btn-spei-plan" data-action="open-transfer" style="margin-top:10px;width:100%;padding:12px;font-weight:600">Pagar por Transferencia SPEI / Dimo</button>
     </div>
   </div>
 
@@ -401,7 +417,8 @@
   </div>
 
 <script src="js/config.js"></script>
-<script src="js/app.js"></script>
-<script src="js/planes.js"></script>
+<script src="js/app.js?v=20261208"></script>
+<script src="js/planes.js?v=20261208"></script>
+  <script src="js/vynk-motion.js?v=20261208e" defer></script>
 </body>
 </html>

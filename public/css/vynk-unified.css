@@ -1,0 +1,505 @@
+/* ==========================================================================
+   VYNK — Unified Design System & Motion Doctrine (vynk-unified.css)
+   Obsidian Dark-First · Subtle Glassmorphism · Learclass Hierarchy · Motion
+   ========================================================================== */
+
+:root,
+html[data-theme="dark"] {
+  --vynk-bg: #08090C;
+  --vynk-bg-elevated: #111318;
+  --vynk-surface: #111318;
+  --vynk-surface-2: #181B22;
+  --vynk-glass: rgba(17, 19, 24, 0.80);
+  --vynk-border: rgba(255, 255, 255, 0.09);
+  --vynk-border-strong: rgba(255, 255, 255, 0.18);
+  --vynk-text: #F8FAFC;
+  --vynk-text-primary: #F8FAFC;
+  --vynk-text-secondary: #94A3B8;
+  --vynk-text-muted: #64748B;
+
+  --vynk-accent: #7C3AED;
+  --vynk-accent-hover: #6D28D9;
+  --vynk-accent-soft: rgba(124, 58, 237, 0.14);
+  --vynk-accent-border: rgba(124, 58, 237, 0.32);
+
+  --primary: #7C3AED;
+  --accent: #7C3AED;
+  --bg-base: #08090C;
+  --bg-primary: #08090C;
+  --bg-elevated: #111318;
+  --bg-surface: #181B22;
+  --bg-card: #111318;
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+  --border-hairline: rgba(255, 255, 255, 0.09);
+  --card-border: rgba(255, 255, 255, 0.09);
+
+  --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-heading: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+/* ---------- Global Canvas & Typography ---------- */
+html, body {
+  background-color: var(--vynk-bg) !important;
+  color: var(--vynk-text) !important;
+  font-family: var(--font-body) !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(124, 58, 237, 0.12), transparent 65%),
+    radial-gradient(ellipse 60% 40% at 85% 95%, rgba(23, 59, 99, 0.10), transparent 60%) !important;
+  background-attachment: fixed;
+  min-height: 100dvh;
+}
+
+h1, h2, h3, h4, .brand, .section-title, .admin-title, .vynk-hero h1 {
+  font-family: var(--font-display) !important;
+  letter-spacing: -0.025em;
+  color: var(--vynk-text) !important;
+}
+
+/* ---------- Unified Sticky Glass Navbar ---------- */
+.navbar,
+.dash-nav,
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  background: rgba(8, 9, 12, 0.78) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  border-bottom: 1px solid var(--vynk-border) !important;
+  box-shadow: none !important;
+}
+
+.navbar .brand {
+  font-weight: 700 !important;
+  font-size: 1.1rem !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  background: none !important;
+}
+
+/* ---------- Unified Elevated Card Surface ---------- */
+.card,
+.stat-card,
+.table-container,
+.plan-card,
+.profile-card,
+.analytics-card,
+.share-card,
+.editor-panel,
+.vynk-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.032) 0%, rgba(255, 255, 255, 0.012) 100%), var(--vynk-surface) !important;
+  border: 1px solid var(--vynk-border) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  color: var(--vynk-text) !important;
+  transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.profile-card:hover,
+.plan-card:hover,
+.stat-card:hover {
+  border-color: var(--vynk-border-strong) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.09) !important;
+}
+
+/* ---------- Unified Tables (Admin / Analytics) ---------- */
+.table-container table { width: 100%; border-collapse: collapse; }
+.table-container th {
+  background: rgba(255, 255, 255, 0.03) !important;
+  color: var(--vynk-text-secondary) !important;
+  font-size: 0.76rem !important;
+  font-weight: 600 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid var(--vynk-border) !important;
+}
+.table-container td {
+  color: var(--vynk-text) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+  font-size: 0.9rem;
+}
+.table-container tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+/* ---------- Unified Buttons ---------- */
+.btn-primary,
+.btn-vynk-primary {
+  background: linear-gradient(135deg, #7C3AED 0%, #5B21B6 100%) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 12px !important;
+  font-weight: 600 !important;
+  box-shadow: 0 6px 20px rgba(124, 58, 237, 0.28) !important;
+  transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease !important;
+}
+.btn-primary:hover, .btn-vynk-primary:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 8px 26px rgba(124, 58, 237, 0.4) !important;
+}
+.btn-primary:active, .btn-vynk-primary:active { transform: scale(0.97) !important; }
+
+.btn-ghost, .btn-secondary {
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: var(--vynk-text) !important;
+  border: 1px solid var(--vynk-border) !important;
+  border-radius: 12px !important;
+}
+.btn-ghost:hover, .btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.09) !important;
+  border-color: var(--vynk-border-strong) !important;
+}
+
+/* ---------- Unified Form Controls ---------- */
+input[type="text"], input[type="email"], input[type="password"],
+input[type="tel"], input[type="url"], input[type="number"],
+input[type="search"], select, textarea, .form-input {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.13) !important;
+  border-radius: 12px !important;
+  color: #F8FAFC !important;
+  -webkit-text-fill-color: #F8FAFC;
+  font-family: var(--font-body) !important;
+}
+input::placeholder, textarea::placeholder {
+  color: #64748B !important;
+  -webkit-text-fill-color: #64748B !important;
+  opacity: 1 !important;
+}
+input:focus, select:focus, textarea:focus, .form-input:focus {
+  outline: none !important;
+  border-color: #7C3AED !important;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.24) !important;
+}
+select option { background: #111318; color: #F8FAFC; }
+
+#toast-container, .toast-container { top: 76px !important; z-index: 99999 !important; }
+
+/* ---------- Upgraded Public Profile Cards (.vynk-public) ---------- */
+.vynk-public { padding-bottom: 112px !important; }
+
+.vynk-public .exp-block,
+.vynk-public .exp-block--standard,
+.vynk-public div.block-wrapper,
+.vynk-public .block-wrapper.block-link,
+.vynk-public .block-wrapper.bento-hero,
+.vynk-public .block-wrapper.bento-social,
+.vynk-public .block-wrapper.bento-media {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  width: 100% !important;
+  min-height: 0 !important;
+  display: block !important;
+  grid-column: 1 / -1 !important;
+  box-sizing: border-box !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.vynk-public .block-wrapper > a,
+.vynk-public .block-wrapper > div,
+.vynk-public .bento-hero-card,
+.vynk-public .bento-social-card,
+.vynk-public a.block-link,
+.vynk-public .block-wa,
+.vynk-public .block-pdf {
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.vynk-public a.block-link,
+.vynk-public .bento-hero-card:not(.bento-rich-card),
+.vynk-public .bento-social-card,
+.vynk-public .block-wa,
+.vynk-public .block-pdf {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  text-align: left !important;
+  gap: 14px !important;
+  min-height: 0 !important;
+  padding: 14px 16px !important;
+}
+
+.vynk-public .bl-icon {
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 12px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+.vynk-public .bl-icon svg {
+  width: 20px !important;
+  height: 20px !important;
+  stroke: currentColor !important;
+}
+.vynk-public .bl-text { flex: 1 !important; min-width: 0 !important; text-align: left !important; }
+.vynk-public .bl-title {
+  font-family: var(--font-display) !important;
+  font-weight: 700 !important;
+  font-size: 0.98rem !important;
+  line-height: 1.25 !important;
+  color: #F8FAFC !important;
+}
+.vynk-public .bl-sub {
+  font-family: var(--font-body) !important;
+  font-size: 0.82rem !important;
+  line-height: 1.35 !important;
+  color: #94A3B8 !important;
+  margin-top: 2px !important;
+  overflow-wrap: anywhere;
+}
+
+.vynk-public .action-buttons { width: 100%; padding: 2px 18px 0; justify-content: center; }
+.vynk-public .action-btn.action-booking,
+.vynk-public .action-btn.is-booking,
+.vynk-public .share-btn.is-accent,
+.vynk-public .vp-vcard,
+.vynk-public .dock-link.is-accent {
+  color: #FFFFFF !important;
+}
+.vynk-public .action-btn.action-booking,
+.vynk-public .action-btn.is-booking {
+  width: 100% !important;
+  max-width: 100% !important;
+  flex: 1 1 100% !important;
+}
+
+.vynk-public .pass-hero,
+.vynk-public .share-pass,
+.vynk-public .block-wrapper > a,
+.vynk-public .block-wrapper > div:not(.bento-map-card),
+.vynk-public a.block-link,
+.vynk-public .bento-hero-card,
+.vynk-public .bento-rich-card,
+.vynk-public .block-wa,
+.vynk-public .block-socials-wrapper,
+.vynk-public .block-email,
+.vynk-public .block-nota,
+.vynk-public .block-pago,
+.vynk-public [data-vmap] .vmap-shell {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.015) 100%), rgba(17, 19, 24, 0.88) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.vynk-public .block-wrapper > a:hover,
+.vynk-public a.block-link:hover,
+.vynk-public .bento-hero-card:hover,
+.vynk-public .bento-rich-card:hover,
+.vynk-public .block-wa:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.20) !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+
+.vynk-public .bento-badge {
+  position: static !important;
+  margin-left: auto;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  color: #CBD5E1 !important;
+  font-family: var(--font-body) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em !important;
+  padding: 5px 10px !important;
+  border-radius: 999px !important;
+  white-space: nowrap !important;
+}
+
+/* iOS Touch Targets (>= 44px) & Clean Breathing Room */
+.vynk-public .action-btn,
+.vynk-public .share-btn,
+.vynk-public .vmap-tab,
+.vynk-public .vmap-btn {
+  min-height: 44px !important;
+  box-sizing: border-box !important;
+}
+.vynk-public .dock-link,
+.dock-pill .dock-link {
+  min-height: 44px !important;
+  height: 44px !important;
+  padding: 0 14px !important;
+  white-space: nowrap !important;
+  box-sizing: border-box !important;
+}
+.vynk-public .vp-head {
+  padding-top: 24px !important;
+  padding-bottom: 6px;
+}
+.vynk-public .pass-section {
+  gap: 12px !important;
+}
+.vynk-public .share-status-pill {
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #94A3B8 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+/* ==========================================================================
+   VYNK Motion Doctrine & Modern UI/UX Micro-Interactions
+   ========================================================================== */
+@keyframes vynkWaterfallIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes vynkModalSpring {
+  from { opacity: 0; transform: scale(0.95) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes vynkCtaSweep {
+  0% { transform: translateX(-140%) skewX(-20deg); }
+  100% { transform: translateX(240%) skewX(-20deg); }
+}
+
+.vynk-public .block-wrapper,
+.profile-card,
+.stat-card,
+.plan-card {
+  animation: vynkWaterfallIn 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.vynk-public .block-wrapper:nth-child(1), .profile-card:nth-child(1), .stat-card:nth-child(1) { animation-delay: 20ms; }
+.vynk-public .block-wrapper:nth-child(2), .profile-card:nth-child(2), .stat-card:nth-child(2) { animation-delay: 60ms; }
+.vynk-public .block-wrapper:nth-child(3), .profile-card:nth-child(3), .stat-card:nth-child(3) { animation-delay: 100ms; }
+.vynk-public .block-wrapper:nth-child(4), .profile-card:nth-child(4), .stat-card:nth-child(4) { animation-delay: 140ms; }
+.vynk-public .block-wrapper:nth-child(5), .profile-card:nth-child(5) { animation-delay: 180ms; }
+.vynk-public .block-wrapper:nth-child(n+6), .profile-card:nth-child(n+6) { animation-delay: 220ms; }
+
+/* Pointer Spotlight Sheen (driven by --mx / --my in vynk-motion.js) */
+.profile-card,
+.stat-card,
+.plan-card,
+.share-card,
+.vynk-public a.block-link,
+.vynk-public .block-wa,
+.vynk-public .bento-rich-card,
+.vynk-public .pass-hero {
+  position: relative;
+  overflow: hidden;
+}
+
+.profile-card::after,
+.stat-card::after,
+.plan-card::after,
+.vynk-public a.block-link::after,
+.vynk-public .block-wa::after,
+.vynk-public .bento-rich-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(124, 58, 237, 0.16), rgba(255, 255, 255, 0.05) 40%, transparent 72%);
+  transition: opacity 220ms ease;
+}
+
+.profile-card:hover::after,
+.stat-card:hover::after,
+.plan-card:hover::after,
+.vynk-public a.block-link:hover::after,
+.vynk-public .block-wa:hover::after,
+.vynk-public .bento-rich-card:hover::after {
+  opacity: 1;
+}
+
+.vynk-public .bl-icon,
+.vynk-public .bento-badge,
+.vynk-public .social-icon {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms ease, box-shadow 220ms ease !important;
+}
+.vynk-public a.block-link:hover .bl-icon,
+.vynk-public .block-wa:hover .bl-icon { transform: scale(1.08); }
+.vynk-public a.block-link:hover .bento-badge {
+  transform: translate(2px, -2px);
+  background: rgba(124, 58, 237, 0.28) !important;
+}
+.vynk-public .social-icon:hover {
+  transform: translateY(-4px) scale(1.1) !important;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45) !important;
+}
+.vynk-public a.block-link:active,
+.vynk-public .block-wa:active,
+.profile-card:active { transform: scale(0.985) !important; }
+
+.vynk-public .action-btn.action-booking,
+.vynk-public .vp-vcard { position: relative; overflow: hidden; }
+.vynk-public .action-btn.action-booking::before,
+.vynk-public .vp-vcard::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; width: 45%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+  transform: translateX(-140%) skewX(-20deg);
+  pointer-events: none;
+}
+.vynk-public .action-btn.action-booking:hover::before,
+.vynk-public .vp-vcard:hover::before {
+  animation: vynkCtaSweep 720ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.admin-modal-overlay.active .modal-content,
+.modal-overlay:not(.hidden) .modal {
+  animation: vynkModalSpring 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid #7C3AED;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Global System Polish: View Transitions, Focus & Scrollbar ---------- */
+@view-transition {
+  navigation: auto;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--vynk-accent, #7C3AED);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
