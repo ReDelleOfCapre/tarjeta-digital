@@ -1183,16 +1183,8 @@ async function perfilPublicoHandler(req, res) {
       ? `<span class="horario-badge is-open"><span class="dot" aria-hidden="true"></span><span>Abierto ahora &middot; (${escapeHtml(hApertura)} - ${escapeHtml(hCierre)})</span></span>`
       : `<span class="horario-badge is-closed"><span class="dot" aria-hidden="true"></span><span>Fuera de horario &middot; Atendemos a partir de las ${escapeHtml(hApertura)}</span></span>`;
 
-    // 2. Saludo de voz / Audio promo opcional
-    const mostrarVoicePill = perfil.mostrar_saludo_voz !== false && perfil.mostrar_saludo_voz !== 0 && perfil.mostrar_saludo_voz !== 'false';
-    const saludo_voz_html = mostrarVoicePill
-      ? `<div class="voice-greeting-pill" onclick="playVoiceGreeting()">
-          <div class="sound-wave">
-            <span></span><span></span><span></span><span></span>
-          </div>
-          <span>Escuchar saludo de voz <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:0.95em;height:0.95em;vertical-align:-0.15em"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v5"/></svg></span>
-        </div>`
-      : '';
+    // 2. Saludo de voz / Audio promo deshabilitado
+    const saludo_voz_html = '';
 
     // 3. Botón de Agendar Cita opcional
     const mostrarBookingBtn = perfil.mostrar_agendar_cita !== false && perfil.mostrar_agendar_cita !== 0 && perfil.mostrar_agendar_cita !== 'false';

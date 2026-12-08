@@ -1171,11 +1171,8 @@
         }
         setValue("hora_apertura", profile.hora_apertura || "09:00");
         setValue("hora_cierre", profile.hora_cierre || "20:00");
-        setValue("audio_saludo_url", profile.audio_saludo_url || "");
         var agendarCheck = document.getElementById("mostrar_agendar_cita");
         if (agendarCheck) agendarCheck.checked = profile.mostrar_agendar_cita !== false && profile.mostrar_agendar_cita !== 0 && profile.mostrar_agendar_cita !== "0" && profile.mostrar_agendar_cita !== "false";
-        var vozCheck = document.getElementById("mostrar_saludo_voz");
-        if (vozCheck) vozCheck.checked = profile.mostrar_saludo_voz !== false && profile.mostrar_saludo_voz !== 0 && profile.mostrar_saludo_voz !== "0" && profile.mostrar_saludo_voz !== "false";
 
         if (profile.tema) selectedTheme = profile.tema;
         if (profile.color) selectedColor = profile.color;
@@ -1525,8 +1522,6 @@
     payload.append("hora_apertura", gv("hora_apertura") || "09:00");
     payload.append("hora_cierre", gv("hora_cierre") || "20:00");
     payload.append("mostrar_agendar_cita", document.getElementById("mostrar_agendar_cita") && document.getElementById("mostrar_agendar_cita").checked ? "1" : "0");
-    payload.append("mostrar_saludo_voz", document.getElementById("mostrar_saludo_voz") && document.getElementById("mostrar_saludo_voz").checked ? "1" : "0");
-    payload.append("audio_saludo_url", gv("audio_saludo_url") || "");
     payload.append("densidad", selectedDensity || "auto");
 
     var fotoInput = document.getElementById("input-foto");
@@ -1565,8 +1560,6 @@
         hora_apertura: gv("hora_apertura"),
         hora_cierre: gv("hora_cierre"),
         mostrar_agendar_cita: !!(document.getElementById("mostrar_agendar_cita") && document.getElementById("mostrar_agendar_cita").checked),
-        mostrar_saludo_voz: !!(document.getElementById("mostrar_saludo_voz") && document.getElementById("mostrar_saludo_voz").checked),
-        audio_saludo_url: gv("audio_saludo_url"),
         foto: photoFingerprint()
       },
       blocks: blocks.map(function (b) {
@@ -1732,9 +1725,7 @@
       "marco_estilo",
       "hora_apertura",
       "hora_cierre",
-      "audio_saludo_url",
       "mostrar_agendar_cita",
-      "mostrar_saludo_voz",
       "input-foto"
     ];
     autosaveIds.forEach(function (id) {

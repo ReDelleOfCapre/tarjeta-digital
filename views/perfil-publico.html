@@ -67,8 +67,7 @@
         .dock-link:focus-visible,
         .share-btn:focus-visible,
         .action-btn:focus-visible,
-        .row-item:focus-visible,
-        .voice-greeting-pill:focus-visible {
+        .row-item:focus-visible {
             outline: 2px solid var(--accent, #7FAEE8);
             outline-offset: 2px;
         }
@@ -94,7 +93,6 @@
                     {{horario_badge_html}}
                     {{tags_html}}
                     {{bio_html}}
-                    {{saludo_voz_html}}
                 </div>
             </section>
 
@@ -427,31 +425,7 @@
                 a.addEventListener('click', function () { track('click_mapa'); });
             });
 
-            // 7. Spotify Voice Bio Speech / Audio promocional
-            window.playVoiceGreeting = function() {
-                var customAudio = '{{audio_saludo_url}}';
-                if (customAudio && customAudio.trim() !== '' && customAudio !== '{{audio_saludo_url}}') {
-                    try {
-                        var audio = new Audio(customAudio);
-                        audio.play().catch(function() {
-                            showToast('No se pudo reproducir el audio promocional.');
-                        });
-                        return;
-                    } catch (e) {}
-                }
-                var text = "¡Hola! Bienvenido a " + (document.querySelector('.name') ? document.querySelector('.name').textContent : 'mi tarjeta digital') + ". Gracias por conectarte.";
-                if ('speechSynthesis' in window) {
-                    var utterance = new SpeechSynthesisUtterance(text);
-                    utterance.lang = 'es-MX';
-                    utterance.pitch = 1.05;
-                    utterance.rate = 0.95;
-                    window.speechSynthesis.speak(utterance);
-                } else {
-                    showToast(text);
-                }
-            };
-
-            // 8. Modal Agendar cita
+            // 7. Modal Agendar cita
             window.openBookingModal = function() {
                 var m = document.getElementById('booking-modal');
                 if (m) m.style.display = 'flex';
