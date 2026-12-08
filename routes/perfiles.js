@@ -758,6 +758,23 @@ async function perfilPublicoHandler(req, res) {
 
     let bloques_html = '';
     if (bloques.length > 0) {
+      // Detectar redes ya presentes en el bloque social_icons para evitar duplicarlas como tarjetas sueltas
+      const redesEnIconos = new Set();
+      bloques.forEach(b => {
+        if ((b.block_type || b.tipo) === 'social_icons') {
+          let c = b.contenido;
+          if (typeof c === 'string') { try { c = JSON.parse(c) || {}; } catch (e) { c = {}; } }
+          if (Array.isArray(c?.redes)) {
+            c.redes.forEach(r => {
+              if (r && r.tipo && r.url) {
+                const t = String(r.tipo).toLowerCase();
+                redesEnIconos.add(t === 'twitter' ? 'x' : t);
+              }
+            });
+          }
+        }
+      });
+
       bloques_html = bloques.map(bloque => {
         try {
           const bId = bloque.id;
@@ -842,21 +859,31 @@ async function perfilPublicoHandler(req, res) {
                     <span class="bento-badge">↗ Destacado</span>
                   </a>`;
                 } else if (isSocialLink) {
+                  // Si la red ya aparece en el bloque superior de "Redes Oficiales", omitirla para evitar ruido visual
+                  const detectRed = url.includes('instagram.com') ? 'instagram'
+                    : url.includes('facebook.com') ? 'facebook'
+                    : url.includes('tiktok.com') ? 'tiktok'
+                    : (url.includes('twitter.com') || url.includes('x.com')) ? 'x'
+                    : url.includes('youtube.com') ? 'youtube'
+                    : url.includes('linkedin.com') ? 'linkedin' : '';
+                  if (detectRed && redesEnIconos.has(detectRed)) {
+                    return '';
+                  }
                   const domain = bContent?.domain || url.replace(/https?:\/\/(www\.)?/, '').split('/')[0] || 'Social';
                   const isIg = url.includes('instagram.com');
                   const isFb = url.includes('facebook.com');
                   const bgColor = isIg ? 'linear-gradient(135deg, #833AB4, #FD1D1D, #F56040)' : (isFb ? '#1877F2' : brandColor);
-                  inner += `<a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="block-link bento-social-card" style="display:flex;align-items:center;gap:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:16px 18px;text-decoration:none;color:#fff">
-                    <div class="bl-icon" style="background:${bgColor};color:#fff;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:1.25rem;flex-shrink:0;box-shadow:0 4px 14px rgba(0,0,0,0.3)">${icon}</div>
-                    <div class="bl-text" style="flex:1;min-width:0">
-                      <div class="bl-title" style="font-weight:700;font-size:0.95rem;color:var(--text-primary,#FFF);font-family:'Space Grotesk',sans-serif">${escapeHtml(titulo)}</div>
-                      <div class="bl-sub" style="font-size:0.8rem;color:var(--text-secondary,#94A3B8);margin-top:2px">${escapeHtml(subtitulo || ('@' + domain))}</div>
+                  inner += `<a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="block-link bento-hero-card" data-action="click_red_social">
+                    <div class="bl-icon" style="background:${bgColor};color:#fff">${icon}</div>
+                    <div class="bl-text">
+                      <div class="bl-title">${escapeHtml(titulo)}</div>
+                      <div class="bl-sub">${escapeHtml(subtitulo || ('@' + domain))}</div>
                     </div>
-                    <span class="bento-badge" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.7);border:1px solid rgba(255,255,255,0.12)">↗ Ver perfil</span>
+                    <span class="bento-badge">↗ Ver</span>
                   </a>`;
                 } else {
                   inner += `<a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="block-link bento-hero-card">
-                    <div class="bl-icon" style="color: ${brandColor}">${icon}</div>
+                    <div class="bl-icon" style="background:rgba(255,255,255,0.06);color:${brandColor};border:1px solid rgba(255,255,255,0.12)">${icon}</div>
                     <div class="bl-text">
                       <div class="bl-title">${escapeHtml(titulo)}</div>
                       ${ogDesc ? `<div class="bl-sub">${escapeHtml(ogDesc)}</div>` : ''}
