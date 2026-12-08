@@ -1,0 +1,38 @@
+name: VYNK CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Syntax check core server & AI modules
+        run: |
+          node --check server.js
+          node --check services/ai/gemini.js
+          node --check routes/intelligence.js
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run deterministic design & AI provider tests
+        run: npx playwright test tests/gemini-provider.spec.js tests/platform-hardening.spec.js --workers=1
+        env:
+          CI: true
+          VYNK_AI_PROVIDER: deterministic

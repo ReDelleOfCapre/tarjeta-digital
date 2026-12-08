@@ -138,3 +138,36 @@ textarea:focus-visible {
     transform: none !important;
   }
 }
+
+/* ---------- Mobile-Native Feel, Safe-Area, Touch Targets & View Transitions ---------- */
+@view-transition {
+  navigation: auto;
+}
+
+a,
+button,
+[role="button"],
+.row-item,
+.showcase-card-item,
+.carousel-tab {
+  touch-action: manipulation;
+}
+
+.vynk-public {
+  padding-bottom: max(28px, env(safe-area-inset-bottom));
+}
+
+.vynk-public .action-btn,
+.vynk-public .share-btn,
+.vynk-public .dock-link {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Zero-CLS & Below-the-fold paint optimization */
+.showcase-carousel-section,
+.testi-row {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 420px;
+}
+

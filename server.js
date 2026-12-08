@@ -3,9 +3,11 @@ require('dotenv').config();
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
+const rateLimit = require('express-rate-limit');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
+const pkg = require('./package.json');
 
 // Importar promesa de inicialización de la base de datos
 const { initPromise: dbReady } = require('./database/db');
@@ -24,9 +26,28 @@ const workspacesRoutes = require('./routes/workspaces');
 const intelligenceRoutes = require('./routes/intelligence');
 
 const app = express();
+app.set('trust proxy', 1);
+app.disable('x-powered-by');
 const PORT = process.env.PORT || 3000;
 const UPLOAD_DIR = process.env.UPLOAD_DIR || './uploads';
 const STARTED_AT = Date.now();
+
+// Observabilidad ligera: X-Request-Id + Server-Timing en cada respuesta
+app.use((req, res, next) => {
+  const start = process.hrtime.bigint();
+  const reqId = req.headers['x-request-id'] || crypto.randomUUID();
+  req.id = reqId;
+  res.setHeader('X-Request-Id', reqId);
+  const origWriteHead = res.writeHead;
+  res.writeHead = function (...args) {
+    if (!res.headersSent) {
+      const ms = Number(process.hrtime.bigint() - start) / 1e6;
+      res.setHeader('Server-Timing', `app;dur=${ms.toFixed(1)}`);
+    }
+    return origWriteHead.apply(this, args);
+  };
+  next();
+});
 
 // Garantizar existencia de directorios de carga en arranque (Acción Preventiva)
 try {
@@ -179,15 +200,34 @@ app.get('/editor', (req, res) => {
 
 // Endpoint de monitoreo / Health Check para Render y Uptime Checks
 app.get(['/health', '/api/health'], (req, res) => {
-  res.status(200).json({ status: 'ok', uptime: process.uptime(), timestamp: Date.now() });
+  const { getProvider } = require('./services/ai');
+  const ai = getProvider();
+  res.status(200).json({
+    status: 'ok',
+    version: pkg.version,
+    aiProvider: ai.name,
+    aiKind: ai.kind(),
+    uptime: process.uptime(),
+    startedAt: STARTED_AT,
+    timestamp: Date.now()
+  });
 });
 
 // =============================================
-// Archivos estáticos
+// Archivos estáticos (Cache-Control optimizado)
 // =============================================
 
-// Servir frontend estático
-app.use(express.static(path.join(process.cwd(), 'public')));
+// Servir frontend estático: HTML sin caché largo, CSS/JS/imágenes con stale-while-revalidate
+app.use(express.static(path.join(process.cwd(), 'public'), {
+  etag: true,
+  setHeaders: (res, filePath) => {
+    if (filePath.endsWith('.html')) {
+      res.setHeader('Cache-Control', 'no-cache');
+    } else if (/\.(css|js|svg|png|jpe?g|webp|woff2?)$/i.test(filePath)) {
+      res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
+    }
+  }
+}));
 
 // Composition Engine isomórfico (una sola fuente de verdad en shared/):
 // el mismo módulo lo consume Node (motor de inteligencia) y el navegador.
@@ -239,8 +279,16 @@ app.use('/api/intelligence', intelligenceRoutes);
 const pagosRoutes = require('./routes/pagos');
 app.use('/api/pagos', pagosRoutes);
 
+const publicUtilityLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 40,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Demasiadas solicitudes. Intenta de nuevo en unos minutos.' }
+});
+
 const { fetchUrlMetadata } = require('./services/metadataService');
-app.post('/api/metadata', async (req, res) => {
+app.post('/api/metadata', publicUtilityLimiter, async (req, res) => {
   try {
     const { url } = req.body || {};
     if (!url) return res.status(400).json({ error: 'URL requerida' });
@@ -252,7 +300,7 @@ app.post('/api/metadata', async (req, res) => {
 });
 
 // POST /api/metadata/analyze-connections — Lector y Analizador Inteligente de Conexiones & Enlaces en Lote
-app.post('/api/metadata/analyze-connections', async (req, res) => {
+app.post('/api/metadata/analyze-connections', publicUtilityLimiter, async (req, res) => {
   try {
     const { urls } = req.body || {};
     if (!urls || !Array.isArray(urls)) {
@@ -286,7 +334,7 @@ app.post('/api/metadata/analyze-connections', async (req, res) => {
 // =============================================
 const { sendOnboardingEmail, sendInviteEmail } = require('./services/emailService');
 
-app.post('/api/onboarding', async (req, res) => {
+app.post('/api/onboarding', publicUtilityLimiter, async (req, res) => {
   try {
     const { email, nombre, profileUrl } = req.body || {};
     if (!email) return res.status(400).json({ error: 'Se requiere un correo electrónico' });
@@ -299,7 +347,7 @@ app.post('/api/onboarding', async (req, res) => {
   }
 });
 
-app.post('/api/invite', async (req, res) => {
+app.post('/api/invite', publicUtilityLimiter, async (req, res) => {
   try {
     const { email, senderName } = req.body || {};
     if (!email) return res.status(400).json({ error: 'Ingresa un correo electrónico de destino' });
