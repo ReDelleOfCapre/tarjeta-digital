@@ -1,22 +1,34 @@
 const express = require('express');
+const rateLimit = require('express-rate-limit');
 const router = express.Router();
 const db = require('../database/db');
 const auth = require('../middleware/auth');
 
-router.post('/perfiles/:perfilId/suscribir', async (req, res) => {
-  const perfilId = parseInt(req.params.perfilId, 10);
-  const { email, nombre } = req.body;
+const subscribeLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Demasiados intentos. Intenta de nuevo en unos minutos.' }
+});
 
-  if (!email) return res.status(400).json({ error: 'El email es obligatorio' });
+router.post('/perfiles/:perfilId/suscribir', subscribeLimiter, async (req, res) => {
+  const perfilId = parseInt(req.params.perfilId, 10);
+  const rawEmail = String((req.body && req.body.email) || '').trim().toLowerCase();
+  const rawNombre = String((req.body && req.body.nombre) || '').trim().slice(0, 140);
+
+  if (!rawEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail)) {
+    return res.status(400).json({ error: 'Ingresa un correo electrónico válido.' });
+  }
 
   try {
     await db.prepare(
       'INSERT INTO suscriptores (perfil_id, email, nombre) VALUES (?, ?, ?)'
-    ).run(perfilId, email, nombre || null);
+    ).run(perfilId, rawEmail, rawNombre || null);
     res.status(201).json({ ok: true });
   } catch (err) {
     if (err.message && (err.message.includes('UNIQUE') || err.message.includes('duplicate'))) {
-      return res.status(400).json({ error: 'Ya estás suscrito a este perfil.' });
+      return res.status(400).json({ error: 'Ya compartiste tu contacto con este perfil.' });
     }
     console.error('Error al suscribir:', err);
     res.status(500).json({ error: 'Error del servidor al intentar suscribirse.' });

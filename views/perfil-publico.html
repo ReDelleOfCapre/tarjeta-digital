@@ -144,6 +144,9 @@
                 </div>
                 <div class="share-pass-body">
                     <div class="share-actions">
+                        <button type="button" id="btn-exchange-contact" class="share-btn is-accent" onclick="openExchangeModal()" data-action="abrir_intercambio">
+                            {{icon:userPlus}} Dejar mi contacto
+                        </button>
                         <button type="button" class="share-btn" onclick="addToWallet()" data-action="anadir_wallet">
                             {{icon:wallet}} Añadir a Wallet
                         </button>
@@ -231,6 +234,94 @@
             </form>
         </div>
     </div>
+
+    <!-- Modal: Dejar mi contacto (Reciprocidad 2 vías B2B) -->
+    <div id="exchange-contact-modal" role="dialog" aria-modal="true" aria-label="Compartir tu contacto con {{nombre_perfil}}" hidden style="position:fixed;inset:0;z-index:990;background:rgba(0,0,0,0.68);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:20px">
+        <div style="width:100%;max-width:380px;background:#141417;color:#F5F5F7;border:1px solid #2a2a2a;border-top-color:#3b3b3b;border-radius:22px;padding:24px;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.09),0 28px 64px rgba(0,0,0,0.7)">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+                <strong style="font-size:16px">Comparte tu contacto</strong>
+                <button type="button" id="btn-close-exchange" onclick="closeExchangeModal()" aria-label="Cerrar" style="background:transparent;border:none;color:#a1a1a6;font-size:22px;cursor:pointer;line-height:1">×</button>
+            </div>
+            <p style="font-size:13px;color:#a1a1a6;margin:0 0 14px;line-height:1.45">Deja tus datos para que {{nombre_perfil}} pueda contactarte de vuelta.</p>
+            <form id="exchange-contact-form" style="display:flex;flex-direction:column;gap:10px">
+                <input type="text" id="exchange-name" required maxlength="80" placeholder="Tu nombre completo" aria-label="Tu nombre completo" style="width:100%;padding:11px 13px;border-radius:12px;background:#1c1c20;border:1px solid #2f2f35;color:#fff;font-size:14px">
+                <input type="email" id="exchange-email" required maxlength="120" placeholder="Tu correo electrónico" aria-label="Tu correo electrónico" style="width:100%;padding:11px 13px;border-radius:12px;background:#1c1c20;border:1px solid #2f2f35;color:#fff;font-size:14px">
+                <input type="text" id="exchange-phone" maxlength="40" placeholder="WhatsApp o teléfono (opcional)" aria-label="WhatsApp o teléfono" style="width:100%;padding:11px 13px;border-radius:12px;background:#1c1c20;border:1px solid #2f2f35;color:#fff;font-size:14px">
+                <div id="exchange-status" aria-live="polite" style="font-size:12.5px;min-height:18px;color:#93b4ff"></div>
+                <button type="submit" id="btn-submit-exchange" class="share-btn is-accent" style="width:100%;justify-content:center;padding:12px">Enviar mi contacto</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const modal = document.getElementById('exchange-contact-modal');
+            const form = document.getElementById('exchange-contact-form');
+            const statusEl = document.getElementById('exchange-status');
+            const submitBtn = document.getElementById('btn-submit-exchange');
+
+            window.openExchangeModal = function () {
+                if (!modal) return;
+                modal.hidden = false;
+                modal.style.display = 'flex';
+                if (statusEl) statusEl.textContent = '';
+                const nameEl = document.getElementById('exchange-name');
+                if (nameEl) setTimeout(function () { nameEl.focus(); }, 40);
+            };
+
+            window.closeExchangeModal = function () {
+                if (!modal) return;
+                modal.hidden = true;
+                modal.style.display = 'none';
+            };
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && modal && !modal.hidden) window.closeExchangeModal();
+            });
+
+            if (form) {
+                form.addEventListener('submit', async function (e) {
+                    e.preventDefault();
+                    const perfilId = Number(document.querySelector('.vynk-public')?.getAttribute('data-perfil-id')) || 0;
+                    const nameVal = (document.getElementById('exchange-name')?.value || '').trim();
+                    const emailVal = (document.getElementById('exchange-email')?.value || '').trim();
+                    const phoneVal = (document.getElementById('exchange-phone')?.value || '').trim();
+                    const combinedName = phoneVal ? (nameVal + ' · ' + phoneVal) : nameVal;
+
+                    if (submitBtn) submitBtn.disabled = true;
+                    if (statusEl) statusEl.textContent = 'Enviando…';
+
+                    try {
+                        const res = await fetch('{{api_base}}/api/perfiles/' + perfilId + '/suscribir', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ nombre: combinedName, email: emailVal })
+                        });
+                        const data = await res.json().catch(function () { return {}; });
+                        if (res.ok) {
+                            if (statusEl) {
+                                statusEl.style.color = '#34d399';
+                                statusEl.textContent = '¡Contacto enviado! Gracias por conectar.';
+                            }
+                            form.reset();
+                        } else {
+                            if (statusEl) {
+                                statusEl.style.color = '#f87171';
+                                statusEl.textContent = data.error || 'No se pudo enviar tu contacto.';
+                            }
+                        }
+                    } catch (_) {
+                        if (statusEl) {
+                            statusEl.style.color = '#f87171';
+                            statusEl.textContent = 'Error de conexión. Intenta de nuevo.';
+                        }
+                    } finally {
+                        if (submitBtn) submitBtn.disabled = false;
+                    }
+                });
+            }
+        })();
+    </script>
 
     <script>
         (function () {
