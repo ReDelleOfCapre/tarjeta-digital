@@ -11,10 +11,11 @@
   <link rel="manifest" href="manifest.json">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="css/tokens.css">
-  <link rel="stylesheet" href="css/styles.css">
-  <link rel="stylesheet" href="css/vynk-components.css">
-  <link rel="stylesheet" href="css/vynk-motion.css">
+  <link rel="stylesheet" href="css/tokens.css?v=20261208">
+  <link rel="stylesheet" href="css/styles.css?v=20261208">
+  <link rel="stylesheet" href="css/vynk-components.css?v=20261208">
+  <link rel="stylesheet" href="css/vynk-motion.css?v=20261208">
+  <link rel="stylesheet" href="css/vynk-unified.css?v=20261208">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.3.1/dist/driver.css">
   <script src="https://cdn.jsdelivr.net/npm/driver.js@1.3.1/dist/driver.js.iife.js"></script>
   <style>
@@ -80,9 +81,14 @@
     .dashboard-page .navbar #user-name {
       color: var(--vynk-text-secondary);
       font-weight: 600;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       margin-right: 4px;
+      white-space: nowrap;
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
+    .dashboard-page .navbar .user-info > * { flex-shrink: 0; }
 
     /* ---------- Section rail (Apple TV style horizontal scroll) ---------- */
     .vynk-rail {
@@ -672,7 +678,7 @@
     }
 
     /* ---------- Responsive (Mobile Adaptation) ---------- */
-    @media (max-width: 860px) {
+    @media (max-width: 1080px) {
       .dashboard-page .navbar { padding: 10px 16px; flex-wrap: wrap; row-gap: 10px; }
       .dashboard-page .navbar .desktop-nav-item { display: none !important; }
       .dashboard-page .navbar .mobile-only-btn { display: inline-flex !important; }
@@ -1049,9 +1055,9 @@
           </div>
 
           <div class="vynk-insight-card pro-module">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px">
               <span class="vynk-insight-label" style="margin-bottom:0">VYNK Intelligence</span>
-              <span style="font-size:0.7rem;color:var(--vynk-text-tertiary);font-weight:600" id="vynk-intel-provider">● determinístico</span>
+              <span style="font-size:0.7rem;color:var(--vynk-text-tertiary);font-weight:600;white-space:nowrap" id="vynk-intel-provider">● determinístico</span>
             </div>
             <div id="vynk-intel-recs">
               <div class="vynk-activity-item">
@@ -1085,8 +1091,8 @@
     <div class="modal card" style="max-width:480px;width:90%;background:#151515;border:1px solid rgba(255,255,255,0.14);border-radius:24px;padding:32px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,0.8)">
       <div style="width:64px;height:64px;margin:0 auto 16px;border-radius:20px;background:var(--vynk-surface-glass,#1C1C1E);border:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;color:var(--vynk-accent-hi,#9A4159)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:1.6em;height:1.6em"><path d="M12 3v18M8 21h8"/><path d="M6.5 4h9l2 5a3 3 0 1 1-6 0 3 3 0 0 1-5 0l2-5z"/><path d="M19 12a3 3 0 0 1-6 0"/></svg></div>
       <h2 style="font-size:1.4rem;font-weight:800;letter-spacing:-0.02em;margin-bottom:8px;color:#FFF">Términos de Servicio & Privacidad</h2>
-      <p class="text-muted" style="font-size:0.9rem;line-height:1.6;margin-bottom:20px">
-        Para garantizar la seguridad de tu identidad digital y cumplir con la regulación de protección de datos, debes revisar y aceptar nuestros <a href="legal.html" target="_blank" style="color:var(--vynk-accent-hi,#9A4159);text-decoration:underline">Términos y Condiciones</a> y el <a href="legal.html" target="_blank" style="color:var(--vynk-accent-hi,#9A4159);text-decoration:underline">Aviso de Privacidad</a>.
+      <p style="font-size:0.9rem;line-height:1.6;margin-bottom:20px;color:#CBD5E1">
+        Para garantizar la seguridad de tu identidad digital y cumplir con la regulación de protección de datos, debes revisar y aceptar nuestros <a href="legal.html" target="_blank" style="color:#A78BFA;text-decoration:underline">Términos y Condiciones</a> y el <a href="legal.html" target="_blank" style="color:#A78BFA;text-decoration:underline">Aviso de Privacidad</a>.
       </p>
       <button class="btn btn-primary btn-block" id="btn-accept-terms" style="padding:14px;border-radius:980px;font-weight:600;background:var(--vynk-accent,#722F43);color:#fff">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:1em;height:1em;vertical-align:-0.125em"><path d="M5 12l4 4 10-10"/></svg> Aceptar y Desbloquear VYNK
@@ -1410,14 +1416,13 @@
     </div>
   </div>
 
-  <!-- Xbox Style Quick-Resume Floating Bottom Bar -->
-  <aside class="quick-resume-bar" style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:99;background:rgba(18,22,27,0.88);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.14);padding:10px 20px;border-radius:100px;display:flex;align-items:center;gap:16px;box-shadow:0 12px 40px rgba(0,0,0,0.6)">
+  <aside class="quick-resume-bar" style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:90;background:rgba(18,22,27,0.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.16);padding:10px 20px;border-radius:100px;display:flex;align-items:center;gap:16px;box-shadow:0 12px 40px rgba(0,0,0,0.6);max-width:calc(100vw - 140px)">
     <div style="display:flex;align-items:center;gap:8px;font-size:0.82rem;color:#fff;font-weight:600">
       <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#34C759;box-shadow:0 0 8px rgba(52,199,89,0.5)"></span>
       <span>Autosave activado · tus cambios no se pierden</span>
     </div>
     <div style="width:1px;height:16px;background:rgba(255,255,255,0.15)"></div>
-    <a href="/editor.html" style="display:inline-flex;align-items:center;gap:6px;color:var(--vynk-accent-hi);font-size:0.82rem;font-weight:700;text-decoration:none">
+    <a href="/editor.html" style="display:inline-flex;align-items:center;gap:6px;color:#7FAEE8;font-size:0.82rem;font-weight:700;text-decoration:none;white-space:nowrap">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:1em;height:1em;vertical-align:-0.125em"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg> Continuar editando <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:0.9em;height:0.9em;vertical-align:-0.125em"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
     </a>
   </aside>
@@ -1448,5 +1453,6 @@
   <script src="js/vynk-icons.js"></script>
   <script src="js/dashboard.js"></script>
   <script src="js/dashboard-intelligence.js"></script>
+  <script src="js/vynk-copilot.js"></script>
 </body>
 </html>
