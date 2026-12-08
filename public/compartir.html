@@ -196,6 +196,29 @@
       </button>
     </section>
 
+    <!-- VYNK UTM Campaign Link Builder (Atribución por Canal) -->
+    <section id="utm-builder-card" class="card p-20 mt-16" aria-label="Generador de Enlaces con UTM" style="padding:22px;background:#121215;border:1px solid #2a2a2a;border-top-color:#3b3b3b;border-radius:20px;margin-top:20px;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.09)">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+        <div style="font-size:0.95rem;font-weight:700;color:#FFF;font-family:'Space Grotesk',sans-serif">Enlaces de Campaña (UTM)</div>
+        <span class="ms-pill"><span class="ms-pill-label">TRACK</span> Atribución</span>
+      </div>
+      <p style="font-size:0.82rem;color:rgba(255,255,255,0.68);line-height:1.45;margin:0 0 12px">
+        Mide exactamente qué canal te trae más clientes creando un enlace etiquetado por fuente.
+      </p>
+      <div id="utm-channel-pills" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px" role="radiogroup" aria-label="Canal de origen UTM">
+        <button type="button" class="ms-pill active" data-channel="instagram" onclick="selectUtmChannel('instagram', this)" style="cursor:pointer">Instagram</button>
+        <button type="button" class="ms-pill" data-channel="tiktok" onclick="selectUtmChannel('tiktok', this)" style="cursor:pointer">TikTok</button>
+        <button type="button" class="ms-pill" data-channel="nfc" onclick="selectUtmChannel('nfc', this)" style="cursor:pointer">Tarjeta NFC</button>
+        <button type="button" class="ms-pill" data-channel="qr_mesa" onclick="selectUtmChannel('qr_mesa', this)" style="cursor:pointer">QR Mostrador</button>
+        <button type="button" class="ms-pill" data-channel="whatsapp" onclick="selectUtmChannel('whatsapp', this)" style="cursor:pointer">WhatsApp</button>
+      </div>
+      <input type="text" id="utm-campaign-input" placeholder="Nombre de campaña (ej. promo-navidad)" maxlength="50" aria-label="Nombre de campaña UTM" style="width:100%;padding:10px 14px;border-radius:12px;background:#171717;border:1px solid #2a2a2a;color:#FFF;font-size:0.85rem;margin-bottom:10px">
+      <div id="utm-preview-url" style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:#93b4ff;background:#0a0a0c;border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:10px 12px;word-break:break-all;margin-bottom:12px"></div>
+      <button type="button" id="btn-copy-utm" onclick="copyUtmTrackedUrl()" class="btn btn-secondary btn-block" style="padding:12px;font-size:0.84rem">
+        Copiar Enlace con UTM
+      </button>
+    </section>
+
     <!-- Official VYNK Badge Generator (Quiet Luxury Identity System) -->
     <div class="card p-20 mt-16" style="padding:22px;background:#0A0A0C;border:1px solid rgba(255,255,255,0.16);border-radius:20px;margin-top:20px;box-shadow:0 20px 50px rgba(0,0,0,0.5)">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
@@ -265,6 +288,7 @@
 <script src="js/app.js"></script>
   <script src="js/vynk-icons.js"></script>
   <script src="js/vynk-qr-poster.js"></script>
+  <script src="js/vynk-utm-builder.js"></script>
   <script>
     (function(){
       if (!checkAuth()) return;
