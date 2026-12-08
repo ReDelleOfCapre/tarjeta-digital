@@ -9,8 +9,11 @@
   <link rel="manifest" href="manifest.json">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="css/tokens.css">
-  <link rel="stylesheet" href="css/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css?v=20261208">
+  <link rel="stylesheet" href="css/styles.css?v=20261208">
+  <link rel="stylesheet" href="css/vynk-unified.css?v=20261208">
+  <link rel="stylesheet" href="css/vynk-motion.css?v=20261208">
   <style>
     /* Analytics specific styles */
     .dashboard-page {
@@ -171,6 +174,19 @@
       background-position: right 12px center;
     }
 
+    .export-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    @media print {
+      .navbar, .back-link, .export-toolbar, #toast-container { display: none !important; }
+      body.dashboard-page { background: #fff !important; color: #111 !important; }
+      .stat-card-glass, .chart-card, .activity-feed { border: 1px solid #ddd !important; box-shadow: none !important; }
+    }
+
   </style>
 </head>
 <body class="dashboard-page">
@@ -190,13 +206,18 @@
   </nav>
 
   <div class="container">
-    <div class="header-bar">
+    <div class="header-bar" style="flex-wrap:wrap;gap:12px">
       <a href="dashboard.html" class="back-link">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:1em;height:1em"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg> Volver
       </a>
-      <select id="profile-select" class="profile-select hidden">
-        <!-- Opciones de perfiles -->
-      </select>
+      <div class="export-toolbar" id="analytics-export-bar">
+        <select id="profile-select" class="profile-select hidden">
+          <!-- Opciones de perfiles -->
+        </select>
+        <button type="button" id="btn-export-csv" class="ms-pill" onclick="exportVynkAnalyticsCsv()" style="cursor:pointer">Exportar CSV</button>
+        <button type="button" id="btn-copy-summary" class="ms-pill" onclick="copyVynkExecutiveSummary()" style="cursor:pointer">Copiar Resumen</button>
+        <button type="button" id="btn-print-report" class="ms-pill" onclick="window.print()" style="cursor:pointer">Imprimir / PDF</button>
+      </div>
     </div>
 
     <!-- Stats -->
@@ -255,5 +276,6 @@
 <script src="js/config.js"></script>
 <script src="js/app.js"></script>
 <script src="js/analytics.js"></script>
+<script src="js/vynk-analytics-export.js"></script>
 </body>
 </html>
