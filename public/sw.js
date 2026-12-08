@@ -1,4 +1,4 @@
-const CACHE = 'vynk-v8';
+const CACHE = 'vynk-v9';
 
 self.addEventListener('install', e => {
   self.skipWaiting();
