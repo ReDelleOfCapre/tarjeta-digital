@@ -1184,8 +1184,11 @@ async function perfilPublicoHandler(req, res) {
       : '';
 
     const audioUrlEscaped = escapeHtml(perfil.audio_saludo_url || '');
+    const { buildProfileJsonLd } = require('../utils/jsonld');
+    const jsonldScript = buildProfileJsonLd(perfil, typeof bloques !== 'undefined' ? bloques : [], BASE_URL, og_image);
 
     html = html
+      .replace(/\{\{jsonld_script\}\}/g, jsonldScript)
       .replace(/\{\{icon:([a-zA-Z0-9]+)\}\}/g, (m, name) => iconUtil.icon(name))
       .replace(/\{\{tema_css\}\}/g, themeCss)
       .replace(/\{\{tema\}\}/g, tema)

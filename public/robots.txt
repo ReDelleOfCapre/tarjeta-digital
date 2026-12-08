@@ -1,0 +1,33 @@
+# VYNK — Search & AI Crawler Access Policy (GEO/SEO)
+User-agent: *
+Allow: /
+Allow: /u/
+Disallow: /api/
+Disallow: /admin
+Disallow: /admin-login
+Disallow: /dashboard.html
+Disallow: /editor.html
+
+User-agent: Googlebot
+Allow: /
+Allow: /u/
+Disallow: /api/
+Disallow: /admin
+
+User-agent: GPTBot
+Allow: /
+Allow: /u/
+Disallow: /api/
+Disallow: /admin
+
+User-agent: PerplexityBot
+Allow: /
+Allow: /u/
+Disallow: /api/
+Disallow: /admin
+
+User-agent: ClaudeBot
+Allow: /
+Allow: /u/
+Disallow: /api/
+Disallow: /admin
