@@ -60,81 +60,39 @@
   var THEMES = [
     {
       id: "auto",
-      name: "Camaleon",
-      note: "Usa tu foto o logo",
-      preview: "linear-gradient(135deg, #E8A33D, #EF6F7C)"
-    },
-    {
-      id: "editorial",
-      name: "Editorial",
-      note: "Calido y premium",
-      preview: "linear-gradient(135deg, #251f2e, #3a2d27)"
+      name: "Automático",
+      note: "Adapta el acento a tu foto",
+      preview: "linear-gradient(135deg, #0A84FF, #5E5CE6)"
     },
     {
       id: "graphite",
-      name: "Graphite",
-      note: "Sobrio y nitido",
-      preview: "linear-gradient(135deg, #11131A, #2A3345)"
-    },
-    {
-      id: "coast",
-      name: "Coast",
-      note: "Limpio y vibrante",
-      preview: "linear-gradient(135deg, #0F2B36, #1F6B6C)"
-    },
-    {
-      id: "paper",
-      name: "Paper",
-      note: "Claro y elegante",
-      preview: "linear-gradient(135deg, #F4EEE3, #DCC8A4)"
-    },
-    {
-      id: "velvet",
-      name: "Velvet",
-      note: "Contraste profundo",
-      preview: "linear-gradient(135deg, #261229, #53205B)"
-    },
-    {
-      id: "forest",
-      name: "Bosque",
-      note: "Natural y calmado",
-      preview: "linear-gradient(135deg, #0F231B, #2F6B4F)"
-    },
-    {
-      id: "sunset",
-      name: "Atardecer",
-      note: "Calido al anochecer",
-      preview: "linear-gradient(135deg, #2A1220, #CD5C2B)"
+      name: "Negro Titanio",
+      note: "Oscuro OLED minimalista",
+      preview: "linear-gradient(135deg, #0D0D10, #2C2C2E)"
     },
     {
       id: "midnight",
       name: "Medianoche",
-      note: "Azul profundo y sereno",
-      preview: "linear-gradient(135deg, #0B1430, #36A3F5)"
+      note: "Azul profundo ejecutivo",
+      preview: "linear-gradient(135deg, #081226, #0A84FF)"
     },
     {
-      id: "champagne",
-      name: "Champagne",
-      note: "Claro, calido y elegante",
-      preview: "linear-gradient(135deg, #F7EFDE, #C9B279)"
+      id: "paper",
+      name: "Marfil",
+      note: "Claro limpio editorial",
+      preview: "linear-gradient(135deg, #F5F5F7, #D1D1D6)"
     },
     {
-      id: "mint",
-      name: "Menta",
-      note: "Fresco y luminoso",
-      preview: "linear-gradient(135deg, #E8F4EC, #7FBF9C)"
-    },
-    {
-      id: "rose",
-      name: "Rosa",
-      note: "Suave y romantico",
-      preview: "linear-gradient(135deg, #FBE9EE, #E05E8C)"
+      id: "editorial",
+      name: "Arena",
+      note: "Neutro cálido y sobrio",
+      preview: "linear-gradient(135deg, #241F1C, #4A3E36)"
     }
   ];
 
   var editId = new URLSearchParams(location.search).get("id");
   var selectedTheme = "auto";
-  var selectedColor = "#E8A33D";
+  var selectedColor = "#0A84FF";
   var autoExtractedColor = null;
   var manualColorChosen = false;
   var selectedDensity = "auto";
@@ -300,18 +258,31 @@
 
   function setupColorPicker() {
     var options = document.querySelectorAll(".color-option");
+    var customInput = document.getElementById("custom-color-input");
     options.forEach(function (option) {
       option.addEventListener("click", function () {
         options.forEach(function (current) {
           current.classList.remove("active");
         });
         option.classList.add("active");
-        selectedColor = option.getAttribute("data-color") || "#E8A33D";
+        selectedColor = option.getAttribute("data-color") || "#0A84FF";
+        if (customInput) customInput.value = selectedColor;
         manualColorChosen = true;
         updateLivePreview();
         scheduleAutosave();
       });
     });
+
+    if (customInput) {
+      customInput.value = /^#[0-9a-fA-F]{6}$/.test(selectedColor) ? selectedColor : "#0A84FF";
+      customInput.addEventListener("input", function () {
+        options.forEach(function (current) { current.classList.remove("active"); });
+        selectedColor = customInput.value || "#0A84FF";
+        manualColorChosen = true;
+        updateLivePreview();
+        scheduleAutosave();
+      });
+    }
 
     var defaultOption = document.querySelector('.color-option[data-color="' + selectedColor + '"]');
     if (defaultOption) defaultOption.classList.add("active");

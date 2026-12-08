@@ -50,14 +50,15 @@ test.describe('Perfil público: tema y mapa', () => {
     expect(ratio).toBeGreaterThan(4.5);
   });
 
-  test('el selector del editor agrupa paletas (Clásicos, Apple, Old Money)', async ({ page }) => {
+  test('el selector del editor ofrece paleta Apple curada y temas prácticos', async ({ page }) => {
     await page.goto('http://localhost:3000/editor.html');
     await page.waitForSelector('.theme-card');
+    const themeCards = await page.locator('.theme-card').count();
+    expect(themeCards).toBe(5);
     const colorOptions = await page.locator('.color-option').count();
-    expect(colorOptions).toBeGreaterThanOrEqual(30);
-    const labels = await page.locator('.color-group-label').allTextContents();
-    expect(labels.join(' ')).toContain('Apple');
-    expect(labels.join(' ')).toContain('Old Money');
+    expect(colorOptions).toBeGreaterThanOrEqual(8);
+    expect(colorOptions).toBeLessThanOrEqual(12);
+    await expect(page.locator('#custom-color-input')).toBeVisible();
   });
 
 });

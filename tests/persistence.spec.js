@@ -121,12 +121,12 @@ test('TEST 3: cambiar tema y color persiste en BD', async ({ page }) => {
   await page.evaluate(() => window.goStep && window.goStep(2));
 
   await page.locator('.theme-card[data-theme-id="editorial"]').click();
-  await page.locator('.color-option[data-color="#7C3AED"]').click();
+  await page.locator('.color-option[data-color="#5E5CE6"]').click();
   await waitSaved(page);
 
   const profile = await getProfile(token, id);
   expect(profile.tema).toBe('editorial');
-  expect(profile.color).toBe('#7C3AED');
+  expect(profile.color).toBe('#5E5CE6');
 });
 
 // ============================================================
@@ -274,7 +274,7 @@ test('TEST 10: combinación de cambios (nombre+bio+tema+bloques) persiste comple
   // Tema
   await page.evaluate(() => window.goStep && window.goStep(2));
   await page.locator('.theme-card[data-theme-id="midnight"]').click();
-  await page.locator('.color-option[data-color="#0B2545"]').click();
+  await page.locator('.color-option[data-color="#0A84FF"]').click();
   // Bloques
   await page.evaluate(() => window.goStep && window.goStep(3));
   await addBlockViaUI(page, 'texto', { 'bf-texto': 'Combo 1' });
@@ -286,7 +286,7 @@ test('TEST 10: combinación de cambios (nombre+bio+tema+bloques) persiste comple
   const profile = await getProfile(token, id);
   expect(profile.bio).toBe('Combo de cambio múltiple');
   expect(profile.tema).toBe('midnight');
-  expect(profile.color).toBe('#0B2545');
+  expect(profile.color).toBe('#0A84FF');
 
   const blocks = await getBlocks(token, id);
   expect(blocks.length).toBe(2);
@@ -376,7 +376,7 @@ test('ACCEPTANCE: editor==BD==público tras reabrir, recargar y revisar la tarje
   // 2. Bio + tema + 2 bloques + ocultar uno + reordenar.
   await page.locator('#bio_perfil').fill('Bio de la tarjeta de aceptación');
   await page.evaluate(() => window.goStep && window.goStep(2));
-  await page.locator('.theme-card[data-theme-id="coast"]').click();
+  await page.locator('.theme-card[data-theme-id="graphite"]').click();
   await page.evaluate(() => window.goStep && window.goStep(3));
   await addBlockViaUI(page, 'whatsapp', { 'bf-tel': '522311556138' });
   await addBlockViaUI(page, 'texto', { 'bf-texto': 'Bloque visible público' });
@@ -406,7 +406,7 @@ test('ACCEPTANCE: editor==BD==público tras reabrir, recargar y revisar la tarje
   const profile = await getProfile(token, id);
   expect(profile.nombre_perfil).toBe(nombre);
   expect(profile.bio).toBe('Bio de la tarjeta de aceptación');
-  expect(profile.tema).toBe('coast');
+  expect(profile.tema).toBe('graphite');
 
   const blocks = await getBlocks(token, id);
   expect(blocks.length).toBe(2);

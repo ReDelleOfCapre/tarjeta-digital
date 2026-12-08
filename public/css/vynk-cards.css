@@ -660,7 +660,7 @@ main.vynk-public {
 .dock-link svg { width: 0.95em; height: 0.95em; }
 .dock-link:hover { background: rgba(255, 255, 255, 0.08); }
 .dock-link:active { transform: scale(0.97); }
-.dock-link.is-accent { background: var(--accent, #E8A33D); color: #141318; font-weight: 700; }
+.dock-link.is-accent { background: var(--accent, #0A84FF); color: #FFFFFF; font-weight: 700; }
 .dock-link.is-accent:hover { filter: brightness(1.06); }
 .dock-sep { width: 1px; height: 18px; background: rgba(255, 255, 255, 0.16); }
 

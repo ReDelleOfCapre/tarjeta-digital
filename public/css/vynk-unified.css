@@ -5,40 +5,40 @@
 
 :root,
 html[data-theme="dark"] {
-  --vynk-bg: #08090C;
-  --vynk-bg-elevated: #111318;
-  --vynk-surface: #111318;
-  --vynk-surface-2: #181B22;
-  --vynk-glass: rgba(17, 19, 24, 0.80);
+  --vynk-bg: #000000;
+  --vynk-bg-elevated: #1C1C1E;
+  --vynk-surface: #1C1C1E;
+  --vynk-surface-2: #2C2C2E;
+  --vynk-glass: rgba(28, 28, 30, 0.80);
   --vynk-border: rgba(255, 255, 255, 0.09);
-  --vynk-border-strong: rgba(255, 255, 255, 0.18);
-  --vynk-text: #F8FAFC;
-  --vynk-text-primary: #F8FAFC;
-  --vynk-text-secondary: #94A3B8;
-  --vynk-text-muted: #64748B;
+  --vynk-border-strong: rgba(255, 255, 255, 0.16);
+  --vynk-text: #F5F5F7;
+  --vynk-text-primary: #F5F5F7;
+  --vynk-text-secondary: #A1A1A6;
+  --vynk-text-muted: #6E6E73;
 
-  --vynk-accent: #7C3AED;
-  --vynk-accent-hover: #6D28D9;
-  --vynk-accent-soft: rgba(124, 58, 237, 0.14);
-  --vynk-accent-border: rgba(124, 58, 237, 0.32);
+  --vynk-accent: #0A84FF;
+  --vynk-accent-hover: #0070E0;
+  --vynk-accent-soft: rgba(10, 132, 255, 0.14);
+  --vynk-accent-border: rgba(10, 132, 255, 0.32);
 
-  --primary: #7C3AED;
-  --accent: #7C3AED;
-  --bg-base: #08090C;
-  --bg-primary: #08090C;
-  --bg-elevated: #111318;
-  --bg-surface: #181B22;
-  --bg-card: #111318;
-  --text-primary: #F8FAFC;
-  --text-secondary: #94A3B8;
-  --text-muted: #64748B;
+  --primary: #0A84FF;
+  --accent: #0A84FF;
+  --bg-base: #000000;
+  --bg-primary: #000000;
+  --bg-elevated: #1C1C1E;
+  --bg-surface: #2C2C2E;
+  --bg-card: #1C1C1E;
+  --text-primary: #F5F5F7;
+  --text-secondary: #A1A1A6;
+  --text-muted: #6E6E73;
   --border-hairline: rgba(255, 255, 255, 0.09);
   --card-border: rgba(255, 255, 255, 0.09);
 
-  --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-heading: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
+  --font-heading: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, 'JetBrains Mono', monospace;
 }
 
 /* ---------- Global Canvas & Typography ---------- */
@@ -52,8 +52,7 @@ html, body {
 
 body {
   background-image:
-    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(124, 58, 237, 0.12), transparent 65%),
-    radial-gradient(ellipse 60% 40% at 85% 95%, rgba(23, 59, 99, 0.10), transparent 60%) !important;
+    radial-gradient(ellipse 75% 45% at 50% -12%, rgba(10, 132, 255, 0.06), transparent 65%) !important;
   background-attachment: fixed;
   min-height: 100dvh;
 }
@@ -129,20 +128,21 @@ h1, h2, h3, h4, .brand, .section-title, .admin-title, .vynk-hero h1 {
 }
 .table-container tr:hover td { background: rgba(255, 255, 255, 0.02); }
 
-/* ---------- Unified Buttons ---------- */
+/* ---------- Unified Buttons (Apple 2027) ---------- */
 .btn-primary,
 .btn-vynk-primary {
-  background: linear-gradient(135deg, #7C3AED 0%, #5B21B6 100%) !important;
+  background: #0A84FF !important;
   color: #FFFFFF !important;
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  border-radius: 12px !important;
+  border-radius: 980px !important;
   font-weight: 600 !important;
-  box-shadow: 0 6px 20px rgba(124, 58, 237, 0.28) !important;
-  transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease !important;
+  letter-spacing: -0.01em !important;
+  box-shadow: 0 4px 14px rgba(10, 132, 255, 0.24) !important;
+  transition: transform 0.16s ease, filter 0.16s ease, background 0.16s ease !important;
 }
 .btn-primary:hover, .btn-vynk-primary:hover {
-  filter: brightness(1.08);
-  box-shadow: 0 8px 26px rgba(124, 58, 237, 0.4) !important;
+  background: #1A8FFF !important;
+  box-shadow: 0 6px 20px rgba(10, 132, 255, 0.34) !important;
 }
 .btn-primary:active, .btn-vynk-primary:active { transform: scale(0.97) !important; }
 
@@ -267,8 +267,21 @@ select option { background: #111318; color: #F8FAFC; }
 .vynk-public .action-btn.is-booking,
 .vynk-public .share-btn.is-accent,
 .vynk-public .vp-vcard,
-.vynk-public .dock-link.is-accent {
+.vynk-public .dock-link.is-accent,
+.dock-pill .dock-link.is-accent {
   color: #FFFFFF !important;
+  background: var(--accent, #0A84FF) !important;
+  border-color: transparent !important;
+}
+.dock-pill {
+  background: rgba(24, 24, 27, 0.84) !important;
+  backdrop-filter: blur(28px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+.dock-pill .dock-link {
+  color: #F5F5F7 !important;
 }
 .vynk-public .action-btn.action-booking,
 .vynk-public .action-btn.is-booking {

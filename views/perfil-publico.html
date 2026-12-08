@@ -27,7 +27,7 @@
     <link rel="stylesheet" href="/css/vynk-components.css">
     <link rel="stylesheet" href="/css/vynk-experience.css">
     <link rel="stylesheet" href="/css/vynk-motion.css?v=20261208e">
-    <link rel="stylesheet" href="/css/vynk-unified.css?v=20261208h">
+    <link rel="stylesheet" href="/css/vynk-unified.css?v=20261208apple27">
     <style>{{tema_css}}</style>
     <style>
         html, body { margin: 0; padding: 0; width: 100%; min-height: 100vh; }
@@ -169,9 +169,9 @@
 
         <!-- Dock flotante: acciones rápidas -->
         <nav class="dock-pill" aria-label="Acciones rápidas">
-            <a href="#bloques" class="dock-link">
+            <button type="button" class="dock-link" onclick="openCardMenuSheet()" aria-haspopup="dialog">
                 {{icon:grid}} Menú
-            </a>
+            </button>
             <span class="dock-sep"></span>
             <button type="button" class="dock-link" onclick="shareProfile()" data-action="compartir">
                 {{icon:shareIos}} Compartir
@@ -181,6 +181,23 @@
                 {{icon:user}} Guardar Contacto
             </a>
         </nav>
+
+        <!-- iOS Action Sheet: Menú rápido de la tarjeta -->
+        <div id="card-menu-sheet" role="dialog" aria-modal="true" aria-label="Menú de la tarjeta" hidden onclick="if(event.target===this)closeCardMenuSheet()" style="position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.62);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:none;align-items:flex-end;justify-content:center;padding:12px 12px max(18px,env(safe-area-inset-bottom))">
+            <div style="width:100%;max-width:420px;display:flex;flex-direction:column;gap:8px">
+                <div style="background:rgba(28,28,30,0.96);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,0.12);border-radius:16px;overflow:hidden">
+                    <div style="padding:12px 16px;border-bottom:1px solid rgba(255,255,255,0.08);font-size:12px;font-weight:600;color:#A1A1A6;text-align:center">{{nombre_perfil}}</div>
+                    <div id="card-menu-sections" style="display:flex;flex-direction:column"></div>
+                    <button type="button" onclick="closeCardMenuSheet();copyProfileLink();" style="width:100%;min-height:48px;padding:12px 16px;background:transparent;border:none;border-top:1px solid rgba(255,255,255,0.08);color:#F5F5F7;font-size:15px;font-weight:500;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between">
+                        <span>Copiar enlace</span><span style="color:#0A84FF;font-size:13px">Copiar</span>
+                    </button>
+                    <a href="{{base_url}}/?ref={{slug}}&amp;utm_source=card_menu&amp;utm_medium=viral" style="width:100%;min-height:48px;padding:12px 16px;background:transparent;border:none;border-top:1px solid rgba(255,255,255,0.08);color:#0A84FF;font-size:15px;font-weight:600;text-decoration:none;display:flex;align-items:center;justify-content:space-between;box-sizing:border-box">
+                        <span>Crear mi tarjeta VYNK</span><span>›</span>
+                    </a>
+                </div>
+                <button type="button" onclick="closeCardMenuSheet()" style="width:100%;min-height:50px;border-radius:16px;background:rgba(44,44,46,0.96);border:1px solid rgba(255,255,255,0.12);color:#FFFFFF;font-size:16px;font-weight:600;cursor:pointer">Cancelar</button>
+            </div>
+        </div>
 
         <div id="share-toast" class="share-toast" role="status" aria-live="polite"></div>
     </div>
@@ -423,6 +440,48 @@
             // 6. Acordeones inteligentes (mapa)
             document.querySelectorAll('.smart-accordion a[href*="maps"]').forEach(function (a) {
                 a.addEventListener('click', function () { track('click_mapa'); });
+            });
+
+            // 6b. iOS Action Sheet para el botón Menú del dock flotante
+            window.openCardMenuSheet = function() {
+                var sheet = document.getElementById('card-menu-sheet');
+                var list = document.getElementById('card-menu-sections');
+                if (!sheet || !list) return;
+                list.innerHTML = '';
+                var sections = document.querySelectorAll('main.vynk-public .pass-section, main.vynk-public .share-pass');
+                var added = 0;
+                sections.forEach(function(sec) {
+                    var labelEl = sec.querySelector('.section-label, .share-label-text');
+                    var label = (labelEl ? labelEl.textContent : sec.getAttribute('aria-label') || '').trim();
+                    if (!label || added >= 5) return;
+                    added++;
+                    var btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.style.cssText = 'width:100%;min-height:48px;padding:12px 16px;background:transparent;border:none;border-top:1px solid rgba(255,255,255,0.08);color:#F5F5F7;font-size:15px;font-weight:500;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between';
+                    var titleSpan = document.createElement('span');
+                    titleSpan.textContent = label;
+                    var arrowSpan = document.createElement('span');
+                    arrowSpan.textContent = '›';
+                    arrowSpan.style.color = '#8E8E93';
+                    btn.appendChild(titleSpan);
+                    btn.appendChild(arrowSpan);
+                    btn.addEventListener('click', function() {
+                        closeCardMenuSheet();
+                        sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    });
+                    list.appendChild(btn);
+                });
+                sheet.hidden = false;
+                sheet.style.display = 'flex';
+            };
+            window.closeCardMenuSheet = function() {
+                var sheet = document.getElementById('card-menu-sheet');
+                if (!sheet) return;
+                sheet.style.display = 'none';
+                sheet.hidden = true;
+            };
+            document.addEventListener('keydown', function(ev) {
+                if (ev.key === 'Escape') closeCardMenuSheet();
             });
 
             // 7. Modal Agendar cita
