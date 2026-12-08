@@ -1,6 +1,45 @@
 const https = require('https');
 const http = require('http');
+const net = require('net');
 const { URL } = require('url');
+
+/**
+ * SSRF Guard: bloquea loopback, IPs privadas RFC1918, link-local / cloud metadata (169.254.169.254)
+ * y hostnames internos (.local, .internal, localhost).
+ */
+function isBlockedHost(hostname) {
+  const h = String(hostname || '').toLowerCase().replace(/^\[|\]$/g, '').trim();
+  if (!h) return true;
+  if (h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.local') || h.endsWith('.internal')) {
+    return true;
+  }
+  const ipType = net.isIP(h);
+  if (ipType === 4) {
+    const parts = h.split('.').map(Number);
+    const [a, b] = parts;
+    if (a === 0 || a === 10 || a === 127) return true;
+    if (a === 169 && b === 254) return true; // Cloud metadata / link-local
+    if (a === 172 && b >= 16 && b <= 31) return true;
+    if (a === 192 && b === 168) return true;
+    if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT
+  } else if (ipType === 6) {
+    if (h === '::1' || h === '::' || h.startsWith('fe80:') || h.startsWith('fc') || h.startsWith('fd') || h.startsWith('::ffff:127.') || h.startsWith('::ffff:10.') || h.startsWith('::ffff:169.254.') || h.startsWith('::ffff:192.168.')) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function isSafePublicUrl(urlStr) {
+  try {
+    const parsed = new URL(urlStr);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+    if (isBlockedHost(parsed.hostname)) return false;
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
 
 /**
  * Universal Open Graph & Metadata Scraper Service
@@ -16,12 +55,24 @@ async function fetchUrlMetadata(targetUrl) {
     normalizedUrl = 'https://' + normalizedUrl;
   }
 
+  if (!isSafePublicUrl(normalizedUrl)) {
+    return {
+      title: 'enlace',
+      description: '',
+      image: '',
+      favicon: '',
+      domain: '',
+      blocked: true,
+      success: false
+    };
+  }
+
   try {
     const parsedUrl = new URL(normalizedUrl);
     const domain = parsedUrl.hostname.replace(/^www\./, '');
     const defaultFavicon = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`;
 
-    const html = await fetchHtmlWithTimeout(normalizedUrl, 4000);
+    const html = await fetchHtmlWithTimeout(normalizedUrl, 4000, 3);
     if (!html) {
       return {
         title: domain,
@@ -86,9 +137,13 @@ function getFallback(targetUrl) {
   };
 }
 
-function fetchHtmlWithTimeout(urlStr, timeoutMs = 4000) {
+function fetchHtmlWithTimeout(urlStr, timeoutMs = 4000, redirectsLeft = 3) {
   return new Promise((resolve) => {
     try {
+      if (timeoutMs <= 200 || !isSafePublicUrl(urlStr)) {
+        resolve(null);
+        return;
+      }
       const parsed = new URL(urlStr);
       const client = parsed.protocol === 'https:' ? https : http;
 
@@ -99,11 +154,20 @@ function fetchHtmlWithTimeout(urlStr, timeoutMs = 4000) {
           'Accept-Language': 'es-ES,es;q=0.9,en;q=0.8'
         }
       }, (res) => {
-        // Handle redirects
+        // Handle redirects safely (bounded depth + SSRF re-validation)
         if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+          res.resume();
+          if (redirectsLeft <= 0) {
+            resolve(null);
+            return;
+          }
           try {
             const redirectUrl = new URL(res.headers.location, urlStr).href;
-            fetchHtmlWithTimeout(redirectUrl, timeoutMs - 500).then(resolve);
+            if (!isSafePublicUrl(redirectUrl)) {
+              resolve(null);
+              return;
+            }
+            fetchHtmlWithTimeout(redirectUrl, Math.max(timeoutMs - 500, 500), redirectsLeft - 1).then(resolve);
             return;
           } catch(e) {
             resolve(null);
@@ -176,5 +240,7 @@ function cleanText(text) {
 }
 
 module.exports = {
-  fetchUrlMetadata
+  fetchUrlMetadata,
+  isSafePublicUrl,
+  isBlockedHost
 };
