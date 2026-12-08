@@ -86,11 +86,20 @@ class GeminiProvider extends AIProvider {
     const nombre = String(p.nombre_perfil || p.nombre || '').trim();
     const tipo = rules.normalizeTipo(p.tipo || 'personal');
     const bioActual = String(p.bio || '').trim();
+    const toneMap = {
+      lujo: 'lujo silencioso, sobrio, aspiracional y minimalista',
+      directo: 'directo, orientado a acción y resultados concretos',
+      cercano: 'cálido, humano, amigable y conversacional',
+      editorial: 'editorial, creativo, con personalidad y ritmo'
+    };
+    const toneKey = String((input && input.tone) || 'lujo').toLowerCase();
+    const toneDesc = toneMap[toneKey] || toneMap.lujo;
 
     try {
       const prompt = [
         `Nombre del perfil: ${nombre || 'Sin nombre'}`,
         `Categoría: ${tipo}`,
+        `Tono deseado: ${toneDesc}`,
         bioActual ? `Bio actual (mejorar o inspirarse): ${bioActual}` : 'Bio actual: vacía',
         'Escribe UNA sola bio profesional en español natural (máximo 150 caracteres), directa, persuasiva y humana. Sin comillas, sin hashtags, sin emojis y sin frases genéricas de IA.'
       ].join('\n');
@@ -103,6 +112,7 @@ class GeminiProvider extends AIProvider {
       if (!bio) throw new Error('Respuesta vacía de Gemini');
       return {
         bio: bio.replace(/^["'«]+|["'»]+$/g, '').slice(0, 220),
+        tone: toneKey,
         provider: this.name,
         model: this.model,
         deterministic: false
@@ -110,7 +120,7 @@ class GeminiProvider extends AIProvider {
     } catch (err) {
       console.warn('⚠️ GeminiProvider.generateBio fallback determinístico:', err.message);
       const fb = await this.fallback.generateBio(input);
-      return Object.assign({}, fb, { fallbackFrom: 'gemini' });
+      return Object.assign({}, fb, { tone: toneKey, fallbackFrom: 'gemini' });
     }
   }
 

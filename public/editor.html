@@ -500,9 +500,20 @@
               <div class="field">
                 <label for="bio_perfil">Bio / Narrativa</label>
                 <textarea id="bio_perfil" class="form-input" rows="3" placeholder="Tu historia principal en una o dos líneas"></textarea>
-                <button type="button" class="editor-btn" onclick="generateAiBio()" style="width:100%;margin-top:8px;background:var(--tint);border:1px solid var(--border-subtle);color:var(--accent);font-size:0.8rem">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:1em;height:1em;vertical-align:-0.125em"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg> Generar Narrativa de Lujo Silencioso con Asistente IA VYNK
-                </button>
+                <div id="ai-bio-tones" class="radio-chip-group" role="radiogroup" aria-label="Tono de narrativa IA" style="margin-top:8px;gap:6px">
+                  <button type="button" class="radio-chip active" data-tone="lujo" onclick="selectAiBioTone('lujo', this)">Lujo</button>
+                  <button type="button" class="radio-chip" data-tone="directo" onclick="selectAiBioTone('directo', this)">Directo</button>
+                  <button type="button" class="radio-chip" data-tone="cercano" onclick="selectAiBioTone('cercano', this)">Cercano</button>
+                  <button type="button" class="radio-chip" data-tone="editorial" onclick="selectAiBioTone('editorial', this)">Editorial</button>
+                </div>
+                <div style="display:flex;gap:8px;margin-top:8px">
+                  <button type="button" id="btn-generate-ai-bio" class="editor-btn" onclick="generateAiBio()" style="flex:1;background:var(--tint);border:1px solid var(--border-subtle);color:var(--accent);font-size:0.8rem">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:1em;height:1em;vertical-align:-0.125em"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg> Generar Bio con IA VYNK
+                  </button>
+                  <button type="button" id="btn-undo-ai-bio" class="editor-btn" onclick="undoAiBio()" style="display:none;padding:0 12px;background:transparent;border:1px solid var(--border-subtle);color:var(--text-secondary);font-size:0.78rem" title="Restaurar bio anterior">
+                    Deshacer
+                  </button>
+                </div>
               </div>
               <div class="form-grid cols-2">
                 <div class="field">

@@ -1382,22 +1382,99 @@
     if (typeof updateLivePreview === 'function') updateLivePreview();
   };
 
-  window.generateAiBio = function() {
-    var name = document.getElementById('nombre_perfil') ? document.getElementById('nombre_perfil').value : '';
-    var type = document.getElementById('tipo_perfil') ? document.getElementById('tipo_perfil').value : 'negocio';
-    var bios = {
-      negocio: "Experiencia gastronómica y servicio exclusivo. Conéctate con nosotros en un solo tap.",
-      personal: "Consultoría de alto nivel y proyectos de visión global. Diseñando el futuro digital.",
-      creador: "Contenido de alta fidelidad, visión estética y narrativa visual independiente.",
-      artista: "Proyectos sonoros y dirección creativa. Escucha nuestras producciones en tiempo real.",
-      profesional: "Atención personalizada, rigor técnico y excelencia garantizada en cada consulta."
-    };
+  var selectedAiBioTone = 'lujo';
+  var prevAiBioSnapshot = null;
+
+  window.selectAiBioTone = function(tone, el) {
+    selectedAiBioTone = tone || 'lujo';
+    var group = document.getElementById('ai-bio-tones');
+    if (group) {
+      group.querySelectorAll('.radio-chip').forEach(function(chip) {
+        chip.classList.toggle('active', chip === el || chip.getAttribute('data-tone') === selectedAiBioTone);
+      });
+    }
+  };
+
+  window.undoAiBio = function() {
     var bioField = document.getElementById('bio_perfil');
-    if (bioField) {
-      bioField.value = (name ? name + " — " : "") + (bios[type] || bios.negocio);
+    var undoBtn = document.getElementById('btn-undo-ai-bio');
+    if (bioField && prevAiBioSnapshot !== null) {
+      bioField.value = prevAiBioSnapshot;
+      prevAiBioSnapshot = null;
+      if (undoBtn) undoBtn.style.display = 'none';
       updateLivePreview();
       scheduleAutosave();
-      if (typeof showToast === 'function') showToast('Narrativa de Lujo Silencioso generada por IA VYNK', 'success');
+      if (typeof showToast === 'function') showToast('Bio anterior restaurada', 'info');
+    }
+  };
+
+  window.generateAiBio = async function() {
+    var name = document.getElementById('nombre_perfil') ? document.getElementById('nombre_perfil').value : '';
+    var type = document.getElementById('tipo_perfil') ? document.getElementById('tipo_perfil').value : 'negocio';
+    var bioField = document.getElementById('bio_perfil');
+    var btn = document.getElementById('btn-generate-ai-bio');
+    var undoBtn = document.getElementById('btn-undo-ai-bio');
+    if (!bioField) return;
+
+    prevAiBioSnapshot = bioField.value;
+    var originalBtnHtml = btn ? btn.innerHTML : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Generando con IA VYNK…';
+    }
+
+    var generatedBio = '';
+    var usedProvider = 'local';
+    try {
+      var token = (typeof getToken === 'function' ? getToken() : null) || localStorage.getItem('token') || localStorage.getItem('vynk_token') || '';
+      var headers = { 'Content-Type': 'application/json' };
+      if (token) headers['Authorization'] = 'Bearer ' + token;
+
+      var res = await fetch('/api/intelligence/bio', {
+        method: 'POST',
+        headers: headers,
+        body: JSON.stringify({
+          tone: selectedAiBioTone,
+          profile: {
+            nombre_perfil: name,
+            tipo: type,
+            bio: bioField.value
+          }
+        })
+      });
+      if (res.ok) {
+        var data = await res.json();
+        if (data && data.bio) {
+          generatedBio = data.bio;
+          usedProvider = data.provider || 'gemini';
+        }
+      }
+    } catch (_) {
+      // Fallback local abajo
+    }
+
+    if (!generatedBio) {
+      var bios = {
+        negocio: "Experiencia y servicio exclusivo. Conéctate con nosotros en un solo tap.",
+        personal: "Consultoría de alto nivel y proyectos de visión global. Diseñando el futuro digital.",
+        creador: "Contenido de alta fidelidad, visión estética y narrativa visual independiente.",
+        artista: "Proyectos sonoros y dirección creativa. Escucha nuestras producciones en tiempo real.",
+        profesional: "Atención personalizada, rigor técnico y excelencia garantizada en cada consulta."
+      };
+      generatedBio = (name ? name + " — " : "") + (bios[type] || bios.negocio);
+    }
+
+    bioField.value = generatedBio;
+    if (undoBtn) undoBtn.style.display = 'inline-flex';
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = originalBtnHtml;
+    }
+    updateLivePreview();
+    scheduleAutosave();
+    if (typeof showToast === 'function') {
+      var label = usedProvider === 'gemini' ? 'Bio creada con Gemini 4 (' + selectedAiBioTone + ')' : 'Bio generada por IA VYNK';
+      showToast(label, 'success');
     }
   };
 

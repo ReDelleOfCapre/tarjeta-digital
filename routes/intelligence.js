@@ -175,7 +175,8 @@ router.post('/bio', auth, aiLimiter, async (req, res) => {
   try {
     const engine = new VynkIntelligence();
     const profile = (req.body && req.body.profile) || {};
-    const result = await engine.generateBio({ profile });
+    const tone = (req.body && req.body.tone) || 'lujo';
+    const result = await engine.generateBio({ profile, tone });
     res.json(result);
   } catch (err) {
     console.error('Error en /api/intelligence/bio:', err);
