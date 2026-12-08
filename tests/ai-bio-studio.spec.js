@@ -1,7 +1,19 @@
 const { test, expect } = require('@playwright/test');
 
+async function loginDemo(page) {
+  const res = await page.request.post('http://localhost:3000/api/auth/demo');
+  const data = await res.json();
+  expect(data.token).toBeTruthy();
+  await page.addInitScript((token) => {
+    localStorage.setItem('token', token);
+    localStorage.setItem('usuario', JSON.stringify({ id: 1, nombre: 'Demo' }));
+  }, data.token);
+}
+
 test.describe('VYNK AI Bio Studio (Editor + Gemini 4 + Deshacer)', () => {
   test('permite elegir tono, generar bio vía /api/intelligence/bio y deshacer al texto anterior', async ({ page }) => {
+    await loginDemo(page);
+
     let capturedPayload = null;
     await page.route('**/api/intelligence/bio', async (route) => {
       capturedPayload = route.request().postDataJSON();
