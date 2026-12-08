@@ -1,22 +1,114 @@
 /* ==========================================================================
    VYNK — Motion & Visual Hierarchy Layer (vynk-motion.css)
-   Crafted with Learclass Visual Design (3-level hierarchy, golden-ratio
-   rhythm, WCAG figure-ground contrast) + Motion Hub / Emil Design Eng
-   (hardware-accelerated spring curves, tactile press, metallic card sheen).
+   Synthesized from:
+   - MotionSites.ai (top-lit machined pills, @property radial spotlight,
+     masked hero tile grid, ms-sheen specular CTA sweep, -4px hover lift)
+   - Curated.design (tonal dark stepping #171717 -> #202020, 1px inset
+     hairline media framing, progressive-blur sticky nav, crisp capsules)
+   - Learclass Visual Design + Emil Design Eng (WCAG contrast, 44px touch
+     targets, safe-area insets, @view-transition, reduced-motion safety)
    ========================================================================== */
 
+@property --ms-grad-x {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 24%;
+}
+
+@property --ms-grad-y {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 22%;
+}
+
 :root {
+  /* Motion curves */
   --vynk-spring: cubic-bezier(0.22, 1, 0.36, 1);
   --vynk-spring-bounce: cubic-bezier(0.2, 0.9, 0.25, 1.15);
   --vynk-duration-fast: 160ms;
   --vynk-duration-base: 260ms;
-  --vynk-duration-slow: 460ms;
+  --vynk-duration-slow: 480ms;
+
+  /* MotionSites + Curated Dark Surface Tokens */
+  --ms-canvas: #121212;
+  --ms-surface-1: #171717;
+  --ms-surface-2: #202020;
+  --ms-surface-3: #292929;
+  --ms-bevel-top: #3b3b3b;
+  --ms-bevel-side: #2a2a2a;
+  --ms-hairline-inset: rgba(255, 255, 255, 0.09);
+  --ms-accent-electric: #1a40ff;
 }
 
-/* ---------- Hero 3D metallic sheen on .card-mock (Motion Hub) ---------- */
+/* ---------- 1. Masked Geometric Tile Grid + @property Spotlight (MotionSites) ---------- */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(23, 59, 99, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(23, 59, 99, 0.055) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.45) 55%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.45) 55%, transparent 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero .mesh {
+  background:
+    radial-gradient(38% 42% at var(--ms-grad-x) var(--ms-grad-y), var(--mesh-1, #E7ECF4) 0%, transparent 70%),
+    radial-gradient(34% 40% at 82% 18%, var(--mesh-2, #F5D9C4) 0%, transparent 72%),
+    radial-gradient(45% 50% at 50% 90%, #E4E9F4 0%, transparent 70%);
+  animation: ms-gradient-shift 18s ease-in-out infinite alternate;
+}
+
+@keyframes ms-gradient-shift {
+  0%   { --ms-grad-x: 20%; --ms-grad-y: 22%; }
+  50%  { --ms-grad-x: 34%; --ms-grad-y: 30%; }
+  100% { --ms-grad-x: 24%; --ms-grad-y: 16%; }
+}
+
+/* ---------- 2. Specular Sheen on Primary Pill CTAs (ms-sheen) ---------- */
+.btn-primary {
+  position: relative;
+  overflow: hidden;
+  border-top: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 25%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 75%
+  );
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover::after {
+    animation: ms-sheen 720ms var(--vynk-spring) forwards;
+  }
+}
+
+@keyframes ms-sheen {
+  from { transform: translateX(-120%); }
+  to   { transform: translateX(120%); }
+}
+
+/* ---------- 3. Hero Card Metallic Sheen + Curated Inset Hairline Ring ---------- */
 .card-mock {
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--ms-bevel-side);
+  border-top-color: var(--ms-bevel-top);
+  box-shadow:
+    inset 0 0 0 1px var(--ms-hairline-inset),
+    0 30px 60px -24px rgba(0, 0, 0, 0.48);
   will-change: transform;
 }
 
@@ -28,7 +120,7 @@
     115deg,
     transparent 42%,
     rgba(255, 255, 255, 0.09) 49%,
-    rgba(255, 255, 255, 0.16) 50%,
+    rgba(255, 255, 255, 0.17) 50%,
     rgba(255, 255, 255, 0.06) 52%,
     transparent 58%
   );
@@ -43,7 +135,7 @@
   }
 }
 
-/* ---------- Learclass Figure-Ground Contrast on Showcase Filter Tabs ---------- */
+/* ---------- 4. Learclass Contrast + Machined Filter Pills ---------- */
 .carousel-filter-tabs .carousel-tab {
   background: var(--paper, #FFFFFF) !important;
   color: var(--ink-soft, #4B5563) !important;
@@ -66,15 +158,23 @@
   background: var(--accent-deep, #0F2C4E) !important;
   color: #FFFFFF !important;
   border-color: transparent !important;
-  box-shadow: 0 10px 22px -10px rgba(23, 59, 99, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 10px 22px -10px rgba(23, 59, 99, 0.55);
 }
 
 .carousel-filter-tabs .carousel-tab:active {
   transform: scale(0.97);
 }
 
-/* ---------- Showcase Cards (Optical Depth & Smooth Lift) ---------- */
+/* ---------- 5. Showcase Cards: MotionSites -4px Lift + Curated Inset Edge ---------- */
 .showcase-card-item {
+  position: relative;
+  border: 1px solid var(--ms-bevel-side) !important;
+  border-top-color: var(--ms-bevel-top) !important;
+  box-shadow:
+    inset 0 0 0 1px var(--ms-hairline-inset),
+    0 12px 32px rgba(0, 0, 0, 0.42) !important;
   transition: transform var(--vynk-duration-base) var(--vynk-spring),
               box-shadow var(--vynk-duration-base) var(--vynk-spring),
               border-color var(--vynk-duration-fast) ease !important;
@@ -82,9 +182,11 @@
 
 @media (hover: hover) and (pointer: fine) {
   .showcase-card-item:hover {
-    transform: translateY(-6px);
-    border-color: rgba(255, 255, 255, 0.24) !important;
-    box-shadow: 0 22px 44px -16px rgba(0, 0, 0, 0.55) !important;
+    transform: translateY(-4px);
+    border-color: rgba(255, 255, 255, 0.22) !important;
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+      0 22px 44px -16px rgba(0, 0, 0, 0.6) !important;
   }
 }
 
@@ -92,10 +194,28 @@
   transform: scale(0.985);
 }
 
-/* ---------- Dashboard Tactile Cards & Buttons ---------- */
+/* ---------- 6. Dashboard Curated Dark Stepping + Top-Lit Bevels ---------- */
 .dashboard-page .card,
 .dashboard-page .profile-card,
-.dashboard-page .stat-card,
+.dashboard-page .stat-card {
+  border-top-color: var(--ms-bevel-top);
+  box-shadow: inset 0 0 0 1px var(--ms-hairline-inset);
+  transition: transform var(--vynk-duration-fast) var(--vynk-spring),
+              border-color var(--vynk-duration-fast) ease,
+              box-shadow var(--vynk-duration-base) var(--vynk-spring),
+              background var(--vynk-duration-fast) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dashboard-page .profile-card:hover,
+  .dashboard-page .stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+      0 14px 30px -14px rgba(0, 0, 0, 0.65);
+  }
+}
+
 .dashboard-page .action-btn,
 .dashboard-page button {
   transition: transform var(--vynk-duration-fast) var(--vynk-spring),
@@ -107,6 +227,26 @@
 .dashboard-page button:active,
 .dashboard-page .action-btn:active {
   transform: scale(0.975);
+}
+
+/* ---------- Curated Bento Metadata Capsule Utility ---------- */
+.ms-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--ms-surface-2);
+  border: 1px solid var(--ms-bevel-side);
+  border-top-color: var(--ms-bevel-top);
+  color: #f5f5f5;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.ms-pill-label {
+  color: #949494;
+  font-weight: 500;
 }
 
 /* ---------- Global Keyboard Accessibility (WCAG AA) ---------- */
@@ -122,21 +262,6 @@ textarea:focus-visible {
 .dashboard-page a:focus-visible,
 .dashboard-page button:focus-visible {
   outline-color: #E8A33D;
-}
-
-/* ---------- Reduced Motion Safety ---------- */
-@media (prefers-reduced-motion: reduce) {
-  .card-mock::after,
-  .showcase-card-item,
-  .carousel-filter-tabs .carousel-tab,
-  .dashboard-page .card,
-  .dashboard-page .profile-card,
-  .dashboard-page .stat-card,
-  .dashboard-page button {
-    animation: none !important;
-    transition: none !important;
-    transform: none !important;
-  }
 }
 
 /* ---------- Mobile-Native Feel, Safe-Area, Touch Targets & View Transitions ---------- */
@@ -164,10 +289,25 @@ button,
   min-width: 44px;
 }
 
-/* Zero-CLS & Below-the-fold paint optimization */
 .showcase-carousel-section,
 .testi-row {
   content-visibility: auto;
   contain-intrinsic-size: 1px 420px;
 }
 
+/* ---------- Reduced Motion Safety (WCAG) ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .hero .mesh,
+  .btn-primary::after,
+  .card-mock::after,
+  .showcase-card-item,
+  .carousel-filter-tabs .carousel-tab,
+  .dashboard-page .card,
+  .dashboard-page .profile-card,
+  .dashboard-page .stat-card,
+  .dashboard-page button {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
