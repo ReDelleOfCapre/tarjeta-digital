@@ -33,4 +33,36 @@ test.describe('VYNK Security Regression — SSRF Guard & Safe Metadata Scraper',
     expect(data.blocked).toBe(true);
     expect(data.success).toBe(false);
   });
+
+  test('POST /api/pagos/solicitar rechaza comprobante_url con javascript: (Stored XSS)', async ({ request }) => {
+    const authRes = await request.post('/api/auth/demo');
+    const auth = await authRes.json();
+    const res = await request.post('/api/pagos/solicitar', {
+      headers: { Authorization: 'Bearer ' + auth.token },
+      data: { plan: 'mensual', comprobante_url: 'javascript:alert(document.cookie)' }
+    });
+    expect(res.status()).toBe(400);
+  });
+
+  test('GET y POST /api/workspaces/:id/members bloquean acceso IDOR a workspaces ajenos o inexistentes', async ({ request }) => {
+    const authRes = await request.post('/api/auth/demo');
+    const auth = await authRes.json();
+    const headers = { Authorization: 'Bearer ' + auth.token };
+
+    const getRes = await request.get('/api/workspaces/999999/members', { headers });
+    expect([403, 404]).toContain(getRes.status());
+
+    const postRes = await request.post('/api/workspaces/999999/members', {
+      headers,
+      data: { email: 'demo@vynk.app', role: 'Admin' }
+    });
+    expect([403, 404]).toContain(postRes.status());
+  });
+
+  test('POST /api/admin/login rechaza llave incorrecta con 401', async ({ request }) => {
+    const res = await request.post('/api/admin/login', {
+      data: { key: 'llave-invalida-de-prueba' }
+    });
+    expect(res.status()).toBe(401);
+  });
 });

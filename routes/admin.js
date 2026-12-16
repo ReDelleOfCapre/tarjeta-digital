@@ -18,13 +18,26 @@ const adminLoginLimiter = rateLimit({
   skipSuccessfulRequests: true
 });
 
+function safeKeyEquals(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string') return false;
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
 router.post('/login', adminLoginLimiter, (req, res) => {
-  const { key } = req.body;
+  const { key } = req.body || {};
   const masterKey = process.env.ADMIN_KEY;
 
   // Sin llave maestra configurada, el acceso por llave se niega siempre (§36).
-  if (!masterKey || !key || key !== masterKey) {
+  if (!masterKey || !key || !safeKeyEquals(String(key), String(masterKey))) {
     return res.status(401).json({ error: 'Llave maestra de administrador incorrecta.' });
+  }
+
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    return res.status(503).json({ error: 'JWT_SECRET no configurado en el servidor.' });
   }
 
   const payload = {
@@ -35,7 +48,6 @@ router.post('/login', adminLoginLimiter, (req, res) => {
     plan: 'paid'
   };
 
-  const secret = process.env.JWT_SECRET || crypto.randomBytes(32).toString('hex');
   const token = jwt.sign(payload, secret, { expiresIn: '7d' });
 
   res.json({ ok: true, token, usuario: payload });
@@ -79,7 +91,7 @@ router.get('/stats', async (req, res) => {
 router.get('/usuarios', async (req, res) => {
   try {
     const search = req.query.q || '';
-    const page = parseInt(req.query.page) || 1;
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
     const limit = 50;
     const offset = (page - 1) * limit;
 
@@ -141,6 +153,9 @@ router.post('/pagos/:id/aprobar', async (req, res) => {
     const pago = await db.prepare('SELECT * FROM pagos WHERE id = ?').get(pagoId);
 
     if (!pago) return res.status(404).json({ error: 'Pago no encontrado.' });
+    if (pago.estado !== 'pendiente') {
+      return res.status(409).json({ error: `Este pago ya fue procesado (estado: ${pago.estado}).` });
+    }
 
     const dias = pago.plan === 'anual' ? 365 : 30;
     const expiraDate = new Date();
@@ -163,6 +178,9 @@ router.post('/pagos/:id/rechazar', async (req, res) => {
 
     const pago = await db.prepare('SELECT * FROM pagos WHERE id = ?').get(pagoId);
     if (!pago) return res.status(404).json({ error: 'Pago no encontrado.' });
+    if (pago.estado !== 'pendiente') {
+      return res.status(409).json({ error: `Este pago ya fue procesado (estado: ${pago.estado}).` });
+    }
 
     await db.prepare("UPDATE pagos SET estado = 'rechazado', motivo_rechazo = ?, fecha_resolucion = CURRENT_TIMESTAMP WHERE id = ?").run(motivo || 'Pago rechazado por el administrador', pagoId);
 

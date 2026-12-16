@@ -1,7 +1,31 @@
 const express = require('express');
+const rateLimit = require('express-rate-limit');
 const router = express.Router();
 const db = require('../database/db');
 const auth = require('../middleware/auth');
+
+const leadsLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 25,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Demasiadas solicitudes de contacto. Intenta de nuevo en unos minutos.' }
+});
+
+async function checkWorkspaceAccess(workspaceId, userId, requireAdmin) {
+  if (!Number.isInteger(workspaceId) || workspaceId <= 0) return { ok: false, status: 400, error: 'Workspace inválido' };
+  const ws = await db.prepare('SELECT id, owner_id FROM workspaces WHERE id = ?').get(workspaceId);
+  if (!ws) return { ok: false, status: 404, error: 'Workspace no encontrado' };
+  if (ws.owner_id === userId) return { ok: true, role: 'Admin' };
+  const member = await db.prepare(
+    'SELECT role FROM workspace_members WHERE workspace_id = ? AND usuario_id = ?'
+  ).get(workspaceId, userId);
+  if (!member) return { ok: false, status: 403, error: 'No tienes permiso para acceder a este workspace' };
+  if (requireAdmin && member.role !== 'Admin') {
+    return { ok: false, status: 403, error: 'Se requiere rol Admin para invitar miembros' };
+  }
+  return { ok: true, role: member.role };
+}
 
 router.get('/', auth, async (req, res) => {
   try {
@@ -41,6 +65,9 @@ router.post('/', auth, async (req, res) => {
 router.get('/:id/members', auth, async (req, res) => {
   try {
     const workspaceId = parseInt(req.params.id, 10);
+    const access = await checkWorkspaceAccess(workspaceId, req.user.id, false);
+    if (!access.ok) return res.status(access.status).json({ error: access.error });
+
     const members = await db.prepare(`
       SELECT wm.id, wm.workspace_id, wm.usuario_id, wm.role, u.nombre, u.email, u.telefono
       FROM workspace_members wm
@@ -58,7 +85,10 @@ router.get('/:id/members', auth, async (req, res) => {
 router.post('/:id/members', auth, async (req, res) => {
   try {
     const workspaceId = parseInt(req.params.id, 10);
-    const { email, role } = req.body;
+    const access = await checkWorkspaceAccess(workspaceId, req.user.id, true);
+    if (!access.ok) return res.status(access.status).json({ error: access.error });
+
+    const { email, role } = req.body || {};
     if (!email) {
       return res.status(400).json({ error: 'Correo electrónico obligatorio para invitar miembro' });
     }
@@ -78,11 +108,11 @@ router.post('/:id/members', auth, async (req, res) => {
   }
 });
 
-router.post('/leads', async (req, res) => {
+router.post('/leads', leadsLimiter, async (req, res) => {
   try {
-    const { perfil_id, nombre, email, telefono, mensaje } = req.body;
-    if (!perfil_id || !nombre || !email) {
-      return res.status(400).json({ error: 'Nombre y Email son obligatorios' });
+    const { perfil_id, nombre, email, telefono, mensaje } = req.body || {};
+    if (!perfil_id || !nombre || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email).trim())) {
+      return res.status(400).json({ error: 'Nombre y Email válidos son obligatorios' });
     }
 
     const result = await db.prepare(`
