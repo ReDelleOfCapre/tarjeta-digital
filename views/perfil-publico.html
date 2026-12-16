@@ -27,7 +27,7 @@
     <link rel="stylesheet" href="/css/vynk-components.css">
     <link rel="stylesheet" href="/css/vynk-experience.css">
     <link rel="stylesheet" href="/css/vynk-motion.css?v=20261208e">
-    <link rel="stylesheet" href="/css/vynk-unified.css?v=20261208apple27">
+    <link rel="stylesheet" href="/css/vynk-unified.css?v=20261215vynk">
     <style>{{tema_css}}</style>
     <style>
         html, body { margin: 0; padding: 0; width: 100%; min-height: 100vh; }
@@ -105,67 +105,72 @@
             <!-- ===== ARCHIVOS ===== -->
             {{archivos_section_html}}
 
-            <!-- ===== COMPARTIR · QR + enlace ===== -->
-            <section class="share-pass" aria-label="Comparte tu identidad">
-                <div class="share-pass-label">
-                    <span class="share-label-text">Comparte tu identidad</span>
-                    <span class="share-status-pill">Pase digital</span>
-                </div>
-                <div class="share-pass-body">
-                    <div class="share-qr" data-qr="loading" role="img" aria-label="Código QR de {{nombre_perfil}}">
-                        <div class="qr-state qr-loading"><div class="qr-skeleton" aria-hidden="true"></div><span>GENERANDO</span></div>
-                        <img class="share-qr-img" src="{{base_url}}/api/perfiles/{{slug}}/qr" alt="Código QR de {{nombre_perfil}}" width="120" height="120" loading="eager">
-                        <div class="qr-state qr-error">
-                            <span>No se pudo cargar el QR</span>
-                            <a href="{{base_url}}/u/{{slug}}" target="_blank" rel="noopener">Abrir enlace</a>
-                        </div>
-                    </div>
-                    <div class="share-actions">
-                        <button type="button" class="share-btn" onclick="copyProfileLink()" data-action="copiar_enlace">
-                            {{icon:copy}} Copiar enlace
-                        </button>
-                        <button type="button" class="share-btn is-accent" onclick="shareProfile()" data-action="compartir">
-                            {{icon:shareIos}} Compartir
-                        </button>
-                        <a id="btn-share-whatsapp" class="share-btn" href="https://wa.me/?text={{base_url}}/u/{{slug}}%3Futm_source%3Dwhatsapp%26utm_medium%3Dcard_share" target="_blank" rel="noopener" data-action="compartir_whatsapp">
-                            {{icon:messageCircle}} Reenviar por WhatsApp
-                        </a>
-                    </div>
-                </div>
-            </section>
-
-            <!-- ===== WALLET + NFC · separados ===== -->
-            <section class="share-pass" aria-label="Guarda esta identidad">
-                <div class="share-pass-label">
-                    <span class="share-label-text">Guarda esta identidad</span>
-                    <span class="share-status-pill">Contacto + NFC</span>
-                </div>
-                <div class="share-pass-body">
-                    <div class="share-actions">
-                        <button type="button" id="btn-exchange-contact" class="share-btn is-accent" onclick="openExchangeModal()" data-action="abrir_intercambio">
-                            {{icon:userPlus}} Dejar mi contacto
-                        </button>
-                        <button type="button" class="share-btn" onclick="addToWallet()" data-action="anadir_wallet">
-                            {{icon:wallet}} Añadir a Wallet
-                        </button>
-                        <button type="button" class="share-btn is-nfc" onclick="handleNfc()" data-action="nfc">
-                            {{icon:nfc}} Compartir por NFC
-                        </button>
-                    </div>
-                </div>
-            </section>
-
-            <!-- ===== PIE ===== -->
-            <footer class="vp-foot">
-                <a class="vp-vcard" href="{{base_url}}/api/perfiles/{{slug}}/vcard" data-action="descarga_vcard" download="contacto-{{slug}}.vcf">
-                    {{icon:download}} Guardar contacto (.vcf)
+            <!-- ===== ACCIONES COMPACTAS (Protagonismo a los vínculos) ===== -->
+            <div class="vynk-quick-strip" aria-label="Acciones rápidas de contacto">
+                <button type="button" id="btn-exchange-contact" class="vynk-strip-btn is-primary" onclick="openExchangeModal()" data-action="abrir_intercambio">
+                    {{icon:userPlus}} <span>Dejar mi contacto</span>
+                </button>
+                <a id="btn-share-whatsapp" class="vynk-strip-btn" href="https://wa.me/?text={{base_url}}/u/{{slug}}%3Futm_source%3Dwhatsapp%26utm_medium%3Dcard_share" target="_blank" rel="noopener" data-action="compartir_whatsapp">
+                    {{icon:messageCircle}} <span>WhatsApp</span>
                 </a>
+                <button type="button" id="btn-open-extras" class="vynk-strip-btn is-icon-pill" onclick="openExtrasSheet()" aria-haspopup="dialog" aria-label="QR y más opciones">
+                    {{icon:qr}} <span>QR · Más</span>
+                </button>
+            </div>
+
+            <!-- ===== PIE MINIMALISTA ===== -->
+            <footer class="vp-foot">
                 <div class="vp-meta">
                     <span>{{icon:eye}} {{visitas}} visitas</span>
                     <a id="vynk-viral-footer-link" href="{{base_url}}/?ref={{slug}}&amp;utm_source=card_footer&amp;utm_medium=viral" data-action="click_viral_footer">Hecho con {{icon:zap}} VYNK</a>
                 </div>
             </footer>
         </main>
+
+        <!-- Bottom Sheet deslizable: QR, Wallet, NFC y Enlace (oculto hasta abrir) -->
+        <div id="vynk-extras-sheet" class="vynk-sheet-overlay" role="dialog" aria-modal="true" aria-label="Compartir y guardar pase" hidden onclick="if(event.target===this)closeExtrasSheet()">
+            <div id="vynk-extras-panel" class="vynk-sheet-panel">
+                <div class="vynk-sheet-handle-wrap" id="vynk-extras-handle" aria-hidden="true">
+                    <span class="vynk-sheet-handle"></span>
+                </div>
+                <div class="vynk-sheet-header">
+                    <div>
+                        <div class="vynk-sheet-title">{{nombre_perfil}}</div>
+                        <div class="vynk-sheet-sub">Pase digital · QR · NFC</div>
+                    </div>
+                    <button type="button" class="vynk-sheet-close" onclick="closeExtrasSheet()" aria-label="Cerrar">×</button>
+                </div>
+                <div class="vynk-sheet-qr-row">
+                    <div class="share-qr" data-qr="loading" role="img" aria-label="Código QR de {{nombre_perfil}}">
+                        <div class="qr-state qr-loading"><div class="qr-skeleton" aria-hidden="true"></div><span>QR</span></div>
+                        <img class="share-qr-img" src="{{base_url}}/api/perfiles/{{slug}}/qr" alt="Código QR de {{nombre_perfil}}" width="112" height="112" loading="lazy">
+                        <div class="qr-state qr-error">
+                            <span>Sin QR</span>
+                            <a href="{{base_url}}/u/{{slug}}" target="_blank" rel="noopener">Abrir</a>
+                        </div>
+                    </div>
+                    <div class="vynk-sheet-actions-col">
+                        <button type="button" class="share-btn" onclick="copyProfileLink()" data-action="copiar_enlace">
+                            {{icon:copy}} Copiar enlace
+                        </button>
+                        <button type="button" class="share-btn is-accent" onclick="shareProfile()" data-action="compartir">
+                            {{icon:shareIos}} Compartir tarjeta
+                        </button>
+                    </div>
+                </div>
+                <div class="vynk-sheet-grid">
+                    <button type="button" class="share-btn" onclick="addToWallet()" data-action="anadir_wallet">
+                        {{icon:wallet}} Añadir a Wallet
+                    </button>
+                    <button type="button" class="share-btn is-nfc" onclick="handleNfc()" data-action="nfc">
+                        {{icon:nfc}} Compartir NFC
+                    </button>
+                    <a class="share-btn" href="{{base_url}}/api/perfiles/{{slug}}/vcard" data-action="descarga_vcard" download="contacto-{{slug}}.vcf" style="grid-column:1 / -1;justify-content:center">
+                        {{icon:download}} Descargar contacto (.vcf)
+                    </a>
+                </div>
+            </div>
+        </div>
 
         <!-- Dock flotante: acciones rápidas -->
         <nav class="dock-pill" aria-label="Acciones rápidas">
@@ -481,8 +486,62 @@
                 sheet.hidden = true;
             };
             document.addEventListener('keydown', function(ev) {
-                if (ev.key === 'Escape') closeCardMenuSheet();
+                if (ev.key === 'Escape') { closeCardMenuSheet(); closeExtrasSheet(); }
             });
+
+            // 6c. Bottom Sheet deslizable (QR · Wallet · NFC · Enlace) con arrastre 1:1
+            window.openExtrasSheet = function() {
+                var overlay = document.getElementById('vynk-extras-sheet');
+                var panel = document.getElementById('vynk-extras-panel');
+                if (!overlay || !panel) return;
+                overlay.hidden = false;
+                overlay.style.display = 'flex';
+                panel.style.transform = 'translateY(100%)';
+                requestAnimationFrame(function() {
+                    overlay.classList.add('is-open');
+                    panel.style.transform = 'translateY(0)';
+                });
+            };
+            window.closeExtrasSheet = function() {
+                var overlay = document.getElementById('vynk-extras-sheet');
+                var panel = document.getElementById('vynk-extras-panel');
+                if (!overlay || !panel) return;
+                overlay.classList.remove('is-open');
+                panel.style.transform = 'translateY(100%)';
+                setTimeout(function() {
+                    if (!overlay.classList.contains('is-open')) {
+                        overlay.style.display = 'none';
+                        overlay.hidden = true;
+                    }
+                }, 260);
+            };
+            (function initSwipeToDismiss() {
+                var panel = document.getElementById('vynk-extras-panel');
+                var handle = document.getElementById('vynk-extras-handle');
+                if (!panel || !handle) return;
+                var startY = 0, currentY = 0, dragging = false;
+                handle.addEventListener('pointerdown', function(e) {
+                    dragging = true;
+                    startY = e.clientY;
+                    currentY = 0;
+                    panel.style.transition = 'none';
+                    try { handle.setPointerCapture(e.pointerId); } catch (_) {}
+                });
+                handle.addEventListener('pointermove', function(e) {
+                    if (!dragging) return;
+                    currentY = Math.max(0, e.clientY - startY);
+                    panel.style.transform = 'translateY(' + currentY + 'px)';
+                });
+                function endDrag() {
+                    if (!dragging) return;
+                    dragging = false;
+                    panel.style.transition = '';
+                    if (currentY > 75) closeExtrasSheet();
+                    else panel.style.transform = 'translateY(0)';
+                }
+                handle.addEventListener('pointerup', endDrag);
+                handle.addEventListener('pointercancel', endDrag);
+            })();
 
             // 7. Modal Agendar cita
             window.openBookingModal = function() {

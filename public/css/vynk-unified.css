@@ -5,40 +5,40 @@
 
 :root,
 html[data-theme="dark"] {
-  --vynk-bg: #000000;
-  --vynk-bg-elevated: #1C1C1E;
-  --vynk-surface: #1C1C1E;
-  --vynk-surface-2: #2C2C2E;
-  --vynk-glass: rgba(28, 28, 30, 0.80);
-  --vynk-border: rgba(255, 255, 255, 0.09);
+  --vynk-bg: #09090B;
+  --vynk-bg-elevated: #121215;
+  --vynk-surface: #121215;
+  --vynk-surface-2: #1A1A1F;
+  --vynk-glass: rgba(18, 18, 21, 0.82);
+  --vynk-border: rgba(255, 255, 255, 0.085);
   --vynk-border-strong: rgba(255, 255, 255, 0.16);
   --vynk-text: #F5F5F7;
   --vynk-text-primary: #F5F5F7;
-  --vynk-text-secondary: #A1A1A6;
-  --vynk-text-muted: #6E6E73;
+  --vynk-text-secondary: #A1A1AA;
+  --vynk-text-muted: #71717A;
 
-  --vynk-accent: #0A84FF;
-  --vynk-accent-hover: #0070E0;
-  --vynk-accent-soft: rgba(10, 132, 255, 0.14);
-  --vynk-accent-border: rgba(10, 132, 255, 0.32);
+  --vynk-accent: #2563EB;
+  --vynk-accent-hover: #3B82F6;
+  --vynk-accent-soft: rgba(37, 99, 235, 0.14);
+  --vynk-accent-border: rgba(37, 99, 235, 0.34);
 
-  --primary: #0A84FF;
-  --accent: #0A84FF;
-  --bg-base: #000000;
-  --bg-primary: #000000;
-  --bg-elevated: #1C1C1E;
-  --bg-surface: #2C2C2E;
-  --bg-card: #1C1C1E;
+  --primary: #2563EB;
+  --accent: #2563EB;
+  --bg-base: #09090B;
+  --bg-primary: #09090B;
+  --bg-elevated: #121215;
+  --bg-surface: #1A1A1F;
+  --bg-card: #121215;
   --text-primary: #F5F5F7;
-  --text-secondary: #A1A1A6;
-  --text-muted: #6E6E73;
-  --border-hairline: rgba(255, 255, 255, 0.09);
-  --card-border: rgba(255, 255, 255, 0.09);
+  --text-secondary: #A1A1AA;
+  --text-muted: #71717A;
+  --border-hairline: rgba(255, 255, 255, 0.085);
+  --card-border: rgba(255, 255, 255, 0.085);
 
-  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
-  --font-heading: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
-  --font-body: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', sans-serif;
-  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, 'JetBrains Mono', monospace;
+  --font-display: 'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-heading: 'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
 /* ---------- Global Canvas & Typography ---------- */
@@ -128,21 +128,21 @@ h1, h2, h3, h4, .brand, .section-title, .admin-title, .vynk-hero h1 {
 }
 .table-container tr:hover td { background: rgba(255, 255, 255, 0.02); }
 
-/* ---------- Unified Buttons (Apple 2027) ---------- */
+/* ---------- Unified Buttons (VYNK Studio) ---------- */
 .btn-primary,
 .btn-vynk-primary {
-  background: #0A84FF !important;
+  background: #2563EB !important;
   color: #FFFFFF !important;
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
   border-radius: 980px !important;
   font-weight: 600 !important;
   letter-spacing: -0.01em !important;
-  box-shadow: 0 4px 14px rgba(10, 132, 255, 0.24) !important;
+  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.28) !important;
   transition: transform 0.16s ease, filter 0.16s ease, background 0.16s ease !important;
 }
 .btn-primary:hover, .btn-vynk-primary:hover {
-  background: #1A8FFF !important;
-  box-shadow: 0 6px 20px rgba(10, 132, 255, 0.34) !important;
+  background: #3B82F6 !important;
+  box-shadow: 0 6px 22px rgba(37, 99, 235, 0.36) !important;
 }
 .btn-primary:active, .btn-vynk-primary:active { transform: scale(0.97) !important; }
 
@@ -364,6 +364,147 @@ select option { background: #111318; color: #F8FAFC; }
   background: rgba(255, 255, 255, 0.05) !important;
   color: #94A3B8 !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+/* ---------- Compact Quick Strip & Swipeable Bottom Sheet (Public Card) ---------- */
+.vynk-quick-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 6px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-sizing: border-box;
+}
+.vynk-strip-btn {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.05);
+  color: #F5F5F7 !important;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
+}
+.vynk-strip-btn:hover {
+  background: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+.vynk-strip-btn:active { transform: scale(0.97); }
+.vynk-strip-btn.is-primary {
+  background: var(--accent, #2563EB);
+  border-color: transparent;
+  color: #FFFFFF !important;
+}
+.vynk-strip-btn.is-icon-pill {
+  flex: 0 0 auto;
+  padding: 0 14px;
+  color: #A1A1AA !important;
+}
+
+.vynk-sheet-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10001;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  opacity: 0;
+  transition: opacity 0.24s ease;
+}
+.vynk-sheet-overlay.is-open { opacity: 1; }
+.vynk-sheet-panel {
+  width: 100%;
+  max-width: 460px;
+  background: rgba(18, 18, 22, 0.96);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 26px 26px 0 0;
+  padding: 10px 20px max(24px, env(safe-area-inset-bottom));
+  box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.72);
+  transform: translateY(100%);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  color: #F5F5F7;
+  box-sizing: border-box;
+}
+.vynk-sheet-handle-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0 14px;
+  cursor: grab;
+  touch-action: none;
+}
+.vynk-sheet-handle {
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.24);
+}
+.vynk-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.vynk-sheet-title { font-size: 1rem; font-weight: 700; color: #FFFFFF; letter-spacing: -0.02em; }
+.vynk-sheet-sub { font-size: 0.78rem; color: #A1A1AA; margin-top: 2px; }
+.vynk-sheet-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #F5F5F7;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.vynk-sheet-qr-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 12px;
+}
+.vynk-sheet-actions-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.vynk-sheet-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.vynk-sheet-panel .share-btn {
+  min-height: 44px;
+  border-radius: 13px;
+  font-size: 0.84rem;
 }
 
 /* ==========================================================================

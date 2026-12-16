@@ -274,7 +274,7 @@ test('TEST 10: combinación de cambios (nombre+bio+tema+bloques) persiste comple
   // Tema
   await page.evaluate(() => window.goStep && window.goStep(2));
   await page.locator('.theme-card[data-theme-id="midnight"]').click();
-  await page.locator('.color-option[data-color="#0A84FF"]').click();
+  await page.locator('.color-option[data-color="#2563EB"]').click();
   // Bloques
   await page.evaluate(() => window.goStep && window.goStep(3));
   await addBlockViaUI(page, 'texto', { 'bf-texto': 'Combo 1' });
@@ -286,7 +286,7 @@ test('TEST 10: combinación de cambios (nombre+bio+tema+bloques) persiste comple
   const profile = await getProfile(token, id);
   expect(profile.bio).toBe('Combo de cambio múltiple');
   expect(profile.tema).toBe('midnight');
-  expect(profile.color).toBe('#0A84FF');
+  expect(profile.color).toBe('#2563EB');
 
   const blocks = await getBlocks(token, id);
   expect(blocks.length).toBe(2);

@@ -92,7 +92,7 @@
 
   var editId = new URLSearchParams(location.search).get("id");
   var selectedTheme = "auto";
-  var selectedColor = "#0A84FF";
+  var selectedColor = "#2563EB";
   var autoExtractedColor = null;
   var manualColorChosen = false;
   var selectedDensity = "auto";

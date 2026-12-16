@@ -50,7 +50,7 @@ test.describe('Perfil público: tema y mapa', () => {
     expect(ratio).toBeGreaterThan(4.5);
   });
 
-  test('el selector del editor ofrece paleta Apple curada y temas prácticos', async ({ page }) => {
+  test('el selector del editor ofrece paleta VYNK Studio y temas prácticos', async ({ page }) => {
     await page.goto('http://localhost:3000/editor.html');
     await page.waitForSelector('.theme-card');
     const themeCards = await page.locator('.theme-card').count();
