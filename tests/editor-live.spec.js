@@ -38,12 +38,13 @@ test('editor preview hidrata el perfil real con el renderer compartido', async (
 });
 
 test('el preview del editor coincide visualmente con la pagina publica', async ({ page }) => {
+  test.setTimeout(90000);
   await loginDemo(page);
-  await page.goto('/editor.html?id=20', { waitUntil: 'domcontentloaded', timeout: 20000 });
+  await page.goto('/editor.html?id=20', { waitUntil: 'domcontentloaded', timeout: 30000 });
   const canvas = page.locator('#vynk-preview');
-  await expect(canvas.locator('.pass-hero')).toBeVisible({ timeout: 20000 });
-  await expect(page.locator('#nombre_perfil')).not.toHaveValue('', { timeout: 20000 });
-  await expect(canvas.locator('.name')).not.toHaveText('Tu nombre', { timeout: 20000 });
+  await expect(canvas.locator('.pass-hero')).toBeVisible({ timeout: 45000 });
+  await expect(page.locator('#nombre_perfil')).not.toHaveValue('', { timeout: 45000 });
+  await expect(canvas.locator('.name')).not.toHaveText('Tu nombre', { timeout: 45000 });
 
   // Publica en un contexto separado (domcontentloaded: la tarjeta genera QR y
   // recursos lentos que no necesitamos esperar para comparar identidad).

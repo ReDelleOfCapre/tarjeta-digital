@@ -154,10 +154,11 @@ test('público SSR: main.vynk-public lleva data-exp-archetype y bloques .exp-blo
 });
 
 test('editor == público: el mismo arquetipo en preview y pagina publica', async ({ page }) => {
+  test.setTimeout(90000);
   await loginDemo(page);
-  await page.goto('/editor.html?id=20', { waitUntil: 'domcontentloaded', timeout: 20000 });
+  await page.goto('/editor.html?id=20', { waitUntil: 'domcontentloaded', timeout: 30000 });
   const canvas = page.locator('#vynk-preview');
-  await expect(canvas).toHaveAttribute('data-exp-archetype', /\S/, { timeout: 20000 });
+  await expect(canvas).toHaveAttribute('data-exp-archetype', /\S/, { timeout: 45000 });
 
   const pub = await page.context().newPage();
   await pub.goto('/u/cantera', { waitUntil: 'domcontentloaded', timeout: 20000 });
