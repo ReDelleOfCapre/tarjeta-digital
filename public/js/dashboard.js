@@ -622,14 +622,27 @@ window.executeCreatePerfil = async function(e) {
     grid.innerHTML = perfiles.map(function(p) {
       if (!p) return '';
       var initials = (p.nombre_perfil || 'V').split(' ').map(function(w){ return w[0]; }).slice(0,2).join('').toUpperCase();
-      var color = p.color || 'var(--accent)';
-      var fotoUrl = p.foto_url
-        ? (p.foto_url.startsWith('http') || p.foto_url.startsWith('data:image') ? p.foto_url : (p.foto_url.startsWith('/') ? p.foto_url : '/' + p.foto_url))
-        : '';
-      var avatarFallbackSvg = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44"><rect width="44" height="44" rx="22" fill="#181B22"/><text x="22" y="27" text-anchor="middle" fill="#F8FAFC" font-family="sans-serif" font-size="16" font-weight="700">' + initials + '</text></svg>');
-      var avatarHtml = fotoUrl
-        ? '<div class="avatar avatar-md" style="border:1px solid var(--border-hairline);border-radius:50%;flex-shrink:0;width:44px;height:44px;overflow:hidden"><img src="' + fotoUrl + '" alt="" style="width:100%;height:100%;object-fit:cover" onerror="this.onerror=null;this.src=\'' + avatarFallbackSvg + '\';"></div>'
-        : '<div class="avatar avatar-md" style="background:rgba(255,255,255,0.08);border:1px solid var(--border-hairline);border-radius:50%;flex-shrink:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--text-primary)">' + initials + '</div>';
+      var safeInitials = escapeHtml(initials);
+      var rawColor = String(p.color || '').trim();
+      var color = (/^#[0-9a-fA-F]{3,8}$/.test(rawColor) || /^rgb[a]?\([0-9.,\s%]+\)$/.test(rawColor)) ? rawColor : 'var(--accent)';
+      var rawFoto = String(p.foto_url || '').trim();
+      var fotoUrl = '';
+      if (rawFoto && !/^\s*(javascript|vbscript):/i.test(rawFoto)) {
+        if (/^https?:\/\//i.test(rawFoto) || /^data:image\/(png|jpe?g|gif|webp|avif);base64,/i.test(rawFoto)) {
+          fotoUrl = rawFoto;
+        } else if (rawFoto.startsWith('/')) {
+          fotoUrl = rawFoto;
+        } else if (!/^[a-z][a-z0-9+.-]*:/i.test(rawFoto)) {
+          fotoUrl = '/' + rawFoto;
+        }
+      }
+      var safeFotoUrl = escapeHtml(fotoUrl);
+      var safeSlug = encodeURIComponent(String(p.slug || p.id));
+      var safeId = Number(p.id) || 0;
+      var avatarFallbackSvg = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44"><rect width="44" height="44" rx="22" fill="#181B22"/><text x="22" y="27" text-anchor="middle" fill="#F8FAFC" font-family="sans-serif" font-size="16" font-weight="700">' + safeInitials + '</text></svg>');
+      var avatarHtml = safeFotoUrl
+        ? '<div class="avatar avatar-md" style="border:1px solid var(--border-hairline);border-radius:50%;flex-shrink:0;width:44px;height:44px;overflow:hidden"><img src="' + safeFotoUrl + '" alt="" style="width:100%;height:100%;object-fit:cover" onerror="this.onerror=null;this.src=\'' + avatarFallbackSvg + '\';"></div>'
+        : '<div class="avatar avatar-md" style="background:rgba(255,255,255,0.08);border:1px solid var(--border-hairline);border-radius:50%;flex-shrink:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--text-primary)">' + safeInitials + '</div>';
 
       // Miniatura de vista previa del perfil (§28) y swatch de color de tema (§30).
       var swatch = (color && color !== 'var(--accent)')
@@ -638,15 +651,15 @@ window.executeCreatePerfil = async function(e) {
       var updatedText = p.updated_at ? timeAgo(p.updated_at) : '';
       var previewHtml =
         '<div style="width:56px;flex-shrink:0;border-radius:10px;overflow:hidden;background:' + color + ';aspect-ratio:9/18;padding:7px 5px;box-shadow:0 6px 18px rgba(0,0,0,0.35)">' +
-          (fotoUrl
-            ? '<img src="' + fotoUrl + '" alt="" style="width:22px;height:22px;border-radius:50%;object-fit:cover;margin:0 auto;display:block;border:1.5px solid rgba(255,255,255,0.7)" onerror="this.onerror=null;this.src=\'' + avatarFallbackSvg + '\';">'
-            : '<div style="width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,0.35);margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff">' + initials + '</div>') +
+          (safeFotoUrl
+            ? '<img src="' + safeFotoUrl + '" alt="" style="width:22px;height:22px;border-radius:50%;object-fit:cover;margin:0 auto;display:block;border:1.5px solid rgba(255,255,255,0.7)" onerror="this.onerror=null;this.src=\'' + avatarFallbackSvg + '\';">'
+            : '<div style="width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,0.35);margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff">' + safeInitials + '</div>') +
           '<div style="height:5px;background:rgba(255,255,255,0.85);border-radius:3px;margin-top:6px"></div>' +
           '<div style="height:4px;width:70%;background:rgba(255,255,255,0.55);border-radius:3px;margin-top:4px"></div>' +
           '<div style="height:14px;background:rgba(0,0,0,0.28);border-radius:6px;margin-top:8px"></div>' +
         '</div>';
 
-      return '<div class="profile-card glass-card" onclick="openEditModal(' + p.id + ')" style="background:var(--bg-elevated);border:1px solid var(--border-hairline);border-radius:20px;padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;box-shadow:0 8px 30px rgba(0,0,0,0.35);transition:transform 200ms cubic-bezier(0.4, 0, 0.2, 1);cursor:pointer">' +
+      return '<div class="profile-card glass-card" onclick="openEditModal(' + safeId + ')" style="background:var(--bg-elevated);border:1px solid var(--border-hairline);border-radius:20px;padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;box-shadow:0 8px 30px rgba(0,0,0,0.35);transition:transform 200ms cubic-bezier(0.4, 0, 0.2, 1);cursor:pointer">' +
         previewHtml +
         avatarHtml +
         '<div class="card-info" style="flex:1;min-width:0">' +
@@ -657,26 +670,30 @@ window.executeCreatePerfil = async function(e) {
             '<span>' + (p.visitas || 0) + ' visitas</span>' +
             '<span>·</span>' +
             '<span>' + (p.total_campos || 0) + ' bloques</span>' +
-            (updatedText ? '<span>·</span><span title="Última modificación">mod. ' + updatedText + '</span>' : '') +
+            (updatedText ? '<span>·</span><span title="Última modificación">mod. ' + escapeHtml(updatedText) + '</span>' : '') +
           '</div>' +
         '</div>' +
         '<div class="card-actions" style="display:flex;align-items:center;gap:6px;flex-shrink:0">' +
-          '<button type="button" class="btn btn-icon btn-sm action-monochrome" onclick="event.stopPropagation(); openEditModal(' + p.id + ');" title="Abrir editor visual incrustado">' + vynkIcon('edit') + '</button>' +
-          '<button type="button" class="btn btn-icon btn-sm action-monochrome" onclick="event.stopPropagation(); duplicateProfile(' + p.id + ');" title="Duplicar tarjeta">' + vynkIcon('copy') + '</button>' +
-          '<a href="/u/' + (p.slug || p.id) + '" class="btn btn-icon btn-sm action-monochrome" onclick="event.stopPropagation()" target="_blank" title="Ver perfil público">' + vynkIcon('eye') + '</a>' +
-          '<a href="/analytics.html?id=' + p.id + '" class="btn btn-icon btn-sm action-monochrome" onclick="event.stopPropagation()" title="Analíticas">' + vynkIcon('chart') + '</a>' +
-          '<a href="/compartir.html?id=' + p.id + '&slug=' + (p.slug || p.id) + '" class="btn btn-icon btn-sm action-monochrome" onclick="event.stopPropagation()" title="Compartir & QR">' + vynkIcon('share') + '</a>' +
-          '<a href="/compartir.html?id=' + p.id + '&slug=' + (p.slug || p.id) + '&nfc=true" class="btn btn-icon btn-sm action-monochrome" onclick="event.stopPropagation()" title="Grabar en NFC Física">' + vynkIcon('nfc') + '</a>' +
-          '<button class="btn btn-icon btn-sm action-monochrome action-delete" onclick="event.stopPropagation();confirmDelete(' + p.id + ')" title="Eliminar">' + vynkIcon('trash') + '</button>' +
+          '<button type="button" class="btn btn-icon btn-sm action-monochrome" onclick="event.stopPropagation(); openEditModal(' + safeId + ');" title="Abrir editor visual incrustado">' + vynkIcon('edit') + '</button>' +
+          '<button type="button" class="btn btn-icon btn-sm action-monochrome" onclick="event.stopPropagation(); duplicateProfile(' + safeId + ');" title="Duplicar tarjeta">' + vynkIcon('copy') + '</button>' +
+          '<a href="/u/' + safeSlug + '" class="btn btn-icon btn-sm action-monochrome" onclick="event.stopPropagation()" target="_blank" rel="noopener noreferrer" title="Ver perfil público">' + vynkIcon('eye') + '</a>' +
+          '<a href="/analytics.html?id=' + safeId + '" class="btn btn-icon btn-sm action-monochrome" onclick="event.stopPropagation()" title="Analíticas">' + vynkIcon('chart') + '</a>' +
+          '<a href="/compartir.html?id=' + safeId + '&slug=' + safeSlug + '" class="btn btn-icon btn-sm action-monochrome" onclick="event.stopPropagation()" title="Compartir & QR">' + vynkIcon('share') + '</a>' +
+          '<a href="/compartir.html?id=' + safeId + '&slug=' + safeSlug + '&nfc=true" class="btn btn-icon btn-sm action-monochrome" onclick="event.stopPropagation()" title="Grabar en NFC Física">' + vynkIcon('nfc') + '</a>' +
+          '<button class="btn btn-icon btn-sm action-monochrome action-delete" onclick="event.stopPropagation();confirmDelete(' + safeId + ')" title="Eliminar">' + vynkIcon('trash') + '</button>' +
         '</div>' +
       '</div>';
     }).join('');
   }
 
   function escapeHtml(text) {
-    var div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
+    if (text === null || text === undefined) return '';
+    return String(text)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   // Formatea la última modificación en español (p. ej. "hace 5 min").

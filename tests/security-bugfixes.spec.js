@@ -131,4 +131,46 @@ test.describe('VYNK Security Regression — SSRF Guard & Safe Metadata Scraper',
     });
     expect(negStats.status()).toBe(400);
   });
+
+  test('frontend renderer neutraliza javascript: URLs y marca el día correcto en horario (Hoy)', async ({ page }) => {
+    await page.goto('/index.html');
+    await page.addScriptTag({ url: '/js/vynk-renderer.js' });
+
+    const result = await page.evaluate(() => {
+      const container = document.createElement('div');
+      container.id = 'vynk-sec-test';
+      document.body.appendChild(container);
+      window.renderVynkProfile({
+        nombre: 'Test <img src=x onerror=alert(1)>',
+        bio: 'Bio segura',
+        foto_url: 'javascript:alert(1)',
+        blocks: [
+          { type: 'link', content: { titulo: 'Sitio malicioso', url: 'javascript:alert(1)' } },
+          { type: 'social_icons', content: { redes: [{ tipo: 'instagram', url: 'javascript:alert(2)' }] } },
+          { type: 'horario', content: { titulo: 'Horario', dias: [
+            { dia: 'Lunes', horario: '9-18' },
+            { dia: 'Martes', horario: '9-18' },
+            { dia: 'Miercoles', horario: '9-18' },
+            { dia: 'Jueves', horario: '9-18' },
+            { dia: 'Viernes', horario: '9-18' },
+            { dia: 'Sabado', horario: '10-14' },
+            { dia: 'Domingo', horario: 'Cerrado' }
+          ] } }
+        ]
+      }, 'vynk-sec-test');
+
+      const html = container.innerHTML;
+      const todayRow = container.querySelector('.schedule-row.is-today .s-day');
+      const dias = ['Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes', 'Sabado', 'Domingo'];
+      const expectedToday = dias[(new Date().getDay() + 6) % 7];
+      return {
+        hasJsScheme: /javascript:/i.test(html),
+        todayText: todayRow ? todayRow.textContent : '',
+        expectedToday
+      };
+    });
+
+    expect(result.hasJsScheme).toBe(false);
+    expect(result.todayText).toContain(result.expectedToday);
+  });
 });

@@ -304,7 +304,13 @@
       reader.onload = function (loadEvent) {
         var src = loadEvent.target.result;
         var photoPreview = document.getElementById("photo-preview");
-        if (photoPreview) photoPreview.innerHTML = '<img src="' + src + '" alt="preview">';
+        if (photoPreview) {
+          photoPreview.textContent = "";
+          var previewImg = document.createElement("img");
+          previewImg.src = src;
+          previewImg.alt = "preview";
+          photoPreview.appendChild(previewImg);
+        }
 
         var img = new Image();
         img.onload = function () {
@@ -1160,9 +1166,15 @@
           manualColorChosen = true;
         }
 
-        if (profile.foto_url) {
+        if (profile.foto_url && !/^\s*(javascript|vbscript):/i.test(String(profile.foto_url))) {
           var photoPreview = document.getElementById("photo-preview");
-          if (photoPreview) photoPreview.innerHTML = '<img src="' + profile.foto_url + '" alt="foto">';
+          if (photoPreview) {
+            photoPreview.textContent = "";
+            var savedImg = document.createElement("img");
+            savedImg.src = profile.foto_url;
+            savedImg.alt = "foto";
+            photoPreview.appendChild(savedImg);
+          }
         }
 
         renderThemePicker();
@@ -1176,7 +1188,10 @@
           return {
             id: block.id,
             tipo: block.tipo,
-            contenido: typeof block.contenido === "string" ? JSON.parse(block.contenido) : (block.contenido || {}),
+            contenido: (function () {
+              if (typeof block.contenido !== "string") return block.contenido || {};
+              try { return JSON.parse(block.contenido); } catch (_) { return {}; }
+            })(),
             orden: block.orden,
             visible: block.visible !== false && block.visible !== "false" && Number(block.visible) !== 0
           };

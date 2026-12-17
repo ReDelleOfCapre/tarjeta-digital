@@ -70,9 +70,47 @@ document.addEventListener('DOMContentLoaded', () => {
       filterUsersTable();
     } else if (action === 'close-modal-perfiles') {
       closePerfilesModal();
+    } else if (action === 'open-receipt') {
+      openSafeExternalUrl(btn.getAttribute('data-url'));
+    } else if (action === 'approve-payment') {
+      approvePayment(Number(btn.getAttribute('data-id')), btn.getAttribute('data-plan') || '');
+    } else if (action === 'reject-payment') {
+      rejectPayment(Number(btn.getAttribute('data-id')));
+    } else if (action === 'view-profiles') {
+      verPerfiles(Number(btn.getAttribute('data-id')), btn.getAttribute('data-name') || '');
+    } else if (action === 'reset-password') {
+      adminResetPassword(Number(btn.getAttribute('data-id')), btn.getAttribute('data-name') || '');
+    } else if (action === 'toggle-plan') {
+      togglePlan(Number(btn.getAttribute('data-id')), btn.getAttribute('data-plan') || 'free');
+    } else if (action === 'reset-quota') {
+      resetQuota(Number(btn.getAttribute('data-id')));
+    } else if (action === 'open-profile') {
+      const slug = btn.getAttribute('data-slug') || '';
+      if (slug) window.open('/u/' + encodeURIComponent(slug), '_blank', 'noopener,noreferrer');
+    } else if (action === 'delete-profile') {
+      deletePerfilAdmin(Number(btn.getAttribute('data-id')));
     }
   });
 });
+
+function openSafeExternalUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return;
+  const trimmed = rawUrl.trim();
+  if (/^\/(?!\/)/.test(trimmed)) {
+    window.open(trimmed, '_blank', 'noopener,noreferrer');
+    return;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      window.open(parsed.href, '_blank', 'noopener,noreferrer');
+    } else {
+      alert('URL de comprobante no permitida.');
+    }
+  } catch {
+    alert('URL de comprobante inválida.');
+  }
+}
 
 function escapeHtml(text) {
   if (text === null || text === undefined) return '';
@@ -114,12 +152,12 @@ async function loadAdminDashboard() {
             <td>${new Date(p.fecha_solicitud).toLocaleDateString()}</td>
             <td>${escapeHtml(p.usuario_nombre)}</td>
             <td>${escapeHtml(p.usuario_telefono)}</td>
-            <td>${escapeHtml(p.plan.toUpperCase())}</td>
-            <td>$${p.monto}</td>
+            <td>${escapeHtml(String(p.plan || '').toUpperCase())}</td>
+            <td>$${escapeHtml(p.monto)}</td>
             <td>
-              <button class="btn-sm btn-view" onclick="window.open('${escapeHtml(p.comprobante_url)}', '_blank')">Ver Recibo</button>
-              <button class="btn-sm btn-approve" onclick="approvePayment(${p.id}, '${p.plan}')">Aprobar</button>
-              <button class="btn-sm btn-reject" onclick="rejectPayment(${p.id})">Rechazar</button>
+              <button type="button" class="btn-sm btn-view" data-action="open-receipt" data-url="${escapeHtml(p.comprobante_url || '')}">Ver Recibo</button>
+              <button type="button" class="btn-sm btn-approve" data-action="approve-payment" data-id="${Number(p.id)}" data-plan="${escapeHtml(p.plan || '')}">Aprobar</button>
+              <button type="button" class="btn-sm btn-reject" data-action="reject-payment" data-id="${Number(p.id)}">Rechazar</button>
             </td>
           </tr>
         `).join('');
@@ -128,24 +166,27 @@ async function loadAdminDashboard() {
     const usersRes = await api('/api/admin/usuarios');
     const tbodyUsers = document.querySelector('#users-table tbody');
     if (usersRes && usersRes.usuarios && tbodyUsers) {
-      tbodyUsers.innerHTML = usersRes.usuarios.map(u => `
+      tbodyUsers.innerHTML = usersRes.usuarios.map(u => {
+        const plan = u.plan === 'paid' ? 'paid' : 'free';
+        return `
         <tr>
-          <td>${u.id}</td>
+          <td>${Number(u.id)}</td>
           <td>${escapeHtml(u.nombre)}</td>
           <td>${escapeHtml(u.telefono)}</td>
-          <td><span class="badge ${u.plan}">${u.plan.toUpperCase()}</span></td>
+          <td><span class="badge ${plan}">${plan.toUpperCase()}</span></td>
           <td>${u.plan_expira ? new Date(u.plan_expira).toLocaleDateString() : '-'}</td>
-          <td>${u.total_perfiles}</td>
+          <td>${Number(u.total_perfiles || 0)}</td>
           <td>
-            <button class="btn-sm btn-view" onclick="verPerfiles(${u.id}, '${escapeHtml(u.nombre)}')">Ver Tarjetas</button>
-            <button class="btn-sm" style="background:#5C48E6; color:white;" onclick="adminResetPassword(${u.id}, '${escapeHtml(u.nombre)}')">Pass</button>
-            <button class="btn-sm btn-toggle" onclick="togglePlan(${u.id}, '${u.plan === 'paid' ? 'free' : 'paid'}')">
-              Hacer ${u.plan === 'paid' ? 'Free' : 'Pro'}
+            <button type="button" class="btn-sm btn-view" data-action="view-profiles" data-id="${Number(u.id)}" data-name="${escapeHtml(u.nombre)}">Ver Tarjetas</button>
+            <button type="button" class="btn-sm" style="background:#5C48E6; color:white;" data-action="reset-password" data-id="${Number(u.id)}" data-name="${escapeHtml(u.nombre)}">Pass</button>
+            <button type="button" class="btn-sm btn-toggle" data-action="toggle-plan" data-id="${Number(u.id)}" data-plan="${plan === 'paid' ? 'free' : 'paid'}">
+              Hacer ${plan === 'paid' ? 'Free' : 'Pro'}
             </button>
-            ${u.plan === 'free' ? `<button class="btn-sm" style="background:##10B981; color:white;" onclick="resetQuota(${u.id})">Recargar Energía</button>` : ''}
+            ${plan === 'free' ? `<button type="button" class="btn-sm" style="background:#10B981; color:white;" data-action="reset-quota" data-id="${Number(u.id)}">Recargar Energía</button>` : ''}
           </td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
     }
 
   } catch (err) {
@@ -245,8 +286,8 @@ async function verPerfiles(userId, nombre) {
             <span style="font-size:0.8rem; color:#9CA3AF">${p.visitas} visitas | ${p.total_campos} bloques</span>
           </div>
           <div style="display:flex;gap:8px">
-            <button class="btn-sm btn-view" onclick="window.open('/u/${escapeHtml(p.slug)}', '_blank')">Abrir</button>
-            <button class="btn-sm btn-reject" onclick="deletePerfilAdmin(${p.id})">Eliminar</button>
+            <button type="button" class="btn-sm btn-view" data-action="open-profile" data-slug="${escapeHtml(p.slug)}">Abrir</button>
+            <button type="button" class="btn-sm btn-reject" data-action="delete-profile" data-id="${Number(p.id)}">Eliminar</button>
           </div>
         </div>
       `).join('');
@@ -289,13 +330,21 @@ function filterUsersTable() {
 
 function exportUsersCsv() {
   const rows = Array.from(document.querySelectorAll('#users-table tr'));
-  const csvContent = "data:text/csv;charset=utf-8," 
-    + rows.map(r => Array.from(r.querySelectorAll('th,td')).map(c => `"${c.textContent.trim()}"`).join(',')).join('\n');
-  const encodedUri = encodeURI(csvContent);
+  const sanitizeCsvCell = (raw) => {
+    let val = String(raw || '').replace(/\r?\n/g, ' ').trim();
+    if (/^[=+\-@\t\r]/.test(val)) val = "'" + val;
+    return '"' + val.replace(/"/g, '""') + '"';
+  };
+  const csvBody = '\uFEFF' + rows
+    .map(r => Array.from(r.querySelectorAll('th,td')).map(c => sanitizeCsvCell(c.textContent)).join(','))
+    .join('\n');
+  const blob = new Blob([csvBody], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
-  link.setAttribute('href', encodedUri);
+  link.setAttribute('href', url);
   link.setAttribute('download', 'usuarios_vynk.csv');
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

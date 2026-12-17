@@ -79,7 +79,18 @@
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function safeUrl(u, allowDataImage) {
+    const raw = String(u == null ? '' : u).trim();
+    if (!raw || raw === '#') return '#';
+    if (/^\s*(javascript|vbscript):/i.test(raw)) return '#';
+    if (/^\s*data:/i.test(raw)) {
+      return allowDataImage && /^data:image\/(png|jpe?g|gif|webp|avif);base64,/i.test(raw) ? raw : '#';
+    }
+    return raw;
   }
 
   function stripEmoji(s) {
@@ -110,7 +121,7 @@
   }
 
   function rowHtml(iconName, title, sub, url, target, badge) {
-    return '<a href="' + esc(url || '#') + '"' + (target ? ' target="_blank" rel="noopener"' : '') + ' class="row-item">'
+    return '<a href="' + esc(safeUrl(url)) + '"' + (target ? ' target="_blank" rel="noopener noreferrer"' : '') + ' class="row-item">'
       + '<div class="row-icon">' + (ICONS[iconName] || ICONS.link) + '</div>'
       + '<div class="row-text"><div class="row-title">' + esc(stripEmoji(title)) + '</div>'
       + (sub ? '<div class="row-sub">' + esc(stripEmoji(sub)) + '</div>' : '')
@@ -122,7 +133,7 @@
 
   function scheduleHtml(c) {
     const dias = ['Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes', 'Sabado', 'Domingo'];
-    const hoyIdx = new Date().getDay();
+    const hoyIdx = (new Date().getDay() + 6) % 7;
     const semana = Array.isArray(c.dias) ? c.dias : [];
     const filas = dias.map(function (dia, i) {
       const entrada = semana.find(function (d) { return (d && (d.dia || '').toLowerCase()) === dia.toLowerCase(); }) || {};
@@ -173,7 +184,7 @@
         if (!redes.length) return '';
         const items = redes.map(function (r) {
           const tipo = r.tipo || '';
-          return '<a href="' + esc(r.url || '#') + '" target="_blank" rel="noopener" class="social-icon" style="background:' + esc(r.color || '#8E8E93') + '" title="' + esc(tipo) + '">'
+          return '<a href="' + esc(safeUrl(r.url)) + '" target="_blank" rel="noopener noreferrer" class="social-icon" style="background:' + esc(r.color || '#8E8E93') + '" title="' + esc(tipo) + '">'
             + (ICONS[tipo] || ICONS.link) + '</a>';
         }).join('');
         return '<div class="block-wrapper"><div class="block-socials-wrapper"><div class="socials-label">Redes Oficiales</div><div class="block-socials">' + items + '</div></div></div>';
@@ -235,7 +246,7 @@
         const imagenes = Array.isArray(c.imagenes) ? c.imagenes : [];
         if (!imagenes.length) return '';
         const items = imagenes.filter(function (img) { return img && img.url; }).map(function (img) {
-          return '<div class="gallery-item"><img src="' + esc(img.url) + '" alt="Galería" loading="lazy" onerror="this.style.display=\'none\'">'
+          return '<div class="gallery-item"><img src="' + esc(safeUrl(img.url, true)) + '" alt="Galería" loading="lazy" onerror="this.style.display=\'none\'">'
             + (img.caption ? '<div class="gallery-caption">' + esc(stripEmoji(img.caption)) + '</div>' : '')
             + '</div>';
         }).join('');
@@ -288,9 +299,9 @@
       const waNum = String(c.numero || c.telefono || '').replace(/[^0-9]/g, '');
       if (waNum) return 'https://wa.me/' + waNum + (c.mensaje_default ? '?text=' + encodeURIComponent(c.mensaje_default) : '');
     }
-    if (tipo === 'agendar') return url || '#';
-    if (tipo === 'link') return url || '#';
-    return url || '#';
+    if (tipo === 'agendar') return safeUrl(url);
+    if (tipo === 'link') return safeUrl(url);
+    return safeUrl(url);
   }
 
   function heroCtaHtml(hero, accent) {
@@ -308,7 +319,7 @@
     if (!Array.isArray(dock) || !dock.length) return '';
     const items = dock.map(function (net) {
       const iconName = net.tipo === 'x' ? 'twitter' : (ICONS[net.tipo] ? net.tipo : 'link');
-      return '<a href="' + esc(net.url) + '" target="_blank" rel="noopener" class="social-icon" title="' + esc(net.tipo) + '" aria-label="' + esc(net.tipo) + '">'
+      return '<a href="' + esc(safeUrl(net.url)) + '" target="_blank" rel="noopener noreferrer" class="social-icon" title="' + esc(net.tipo) + '" aria-label="' + esc(net.tipo) + '">'
         + (ICONS[iconName] || ICONS.link) + '</a>';
     }).join('');
     return '<div class="block-wrapper"><div class="block-socials-wrapper comp-dock"><div class="socials-label">Sígueme</div><div class="block-socials">' + items + '</div></div></div>';
@@ -397,7 +408,7 @@
     let avatarHtml;
     if (avatar) {
       avatarHtml = '<div class="avatar-wrapper" style="' + wrapperStyle + '"><div class="avatar">'
-        + '<img src="' + esc(avatar) + '" alt="' + esc(name) + '" onerror="this.onerror=null;this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'flex\';">'
+        + '<img src="' + esc(safeUrl(avatar, true)) + '" alt="' + esc(name) + '" onerror="this.onerror=null;this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'flex\';">'
         + '<div class="avatar-fallback" style="display:none;background:' + esc(accent) + '">' + esc(initials) + '</div>'
         + '</div></div>';
     } else {
