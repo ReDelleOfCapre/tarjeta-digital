@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const { isSafePublicUrl, fetchUrlMetadata } = require('../services/metadataService');
+const { getEmbed } = require('../utils/embeds');
 
 test.describe('VYNK Security Regression — SSRF Guard & Safe Metadata Scraper', () => {
   test('bloquea URLs internas, loopback, RFC1918 y cloud metadata (169.254.169.254)', async () => {
@@ -64,5 +65,70 @@ test.describe('VYNK Security Regression — SSRF Guard & Safe Metadata Scraper',
       data: { key: 'llave-invalida-de-prueba' }
     });
     expect(res.status()).toBe(401);
+  });
+
+  test('utils/embeds sanitiza URLs contra Stored XSS y tolera entradas no-string sin crashear', async () => {
+    expect(() => getEmbed(null)).not.toThrow();
+    expect(() => getEmbed(undefined)).not.toThrow();
+    expect(getEmbed(null).html).toBeNull();
+
+    const xssTikTok = getEmbed('https://www.tiktok.com/@user/video/7123456789012345678"><img src=x onerror=alert(1)>');
+    expect(xssTikTok.html).toBeTruthy();
+    expect(xssTikTok.html).not.toContain('onerror');
+    expect(xssTikTok.html).not.toContain('<img');
+    expect(xssTikTok.html).toContain('cite="https://www.tiktok.com/@user/video/7123456789012345678"');
+
+    const xssTweet = getEmbed('https://x.com/user/status/1234567890"><script>alert(1)</script>');
+    expect(xssTweet.html).toBeTruthy();
+    expect(xssTweet.html).not.toContain('alert(1)');
+    expect(xssTweet.html).toContain('href="https://x.com/i/status/1234567890"');
+
+    const badYt = getEmbed('https://youtube.com/watch?v="><script>x');
+    expect(badYt.html).toBeNull();
+  });
+
+  test('campos, bloques y estadisticas rechazan javascript: URLs, JSON inválido e IDs no numéricos con 400', async ({ request }) => {
+    const authRes = await request.post('/api/auth/demo');
+    const auth = await authRes.json();
+    const headers = { Authorization: 'Bearer ' + auth.token };
+
+    const perfilesRes = await request.get('/api/perfiles', { headers });
+    const perfiles = await perfilesRes.json();
+    const perfilId = Array.isArray(perfiles) && perfiles[0] ? perfiles[0].id : 1;
+
+    // campos: rechaza javascript: y NaN ID
+    const badCampo = await request.post(`/api/perfiles/${perfilId}/campos`, {
+      headers,
+      data: { tipo: 'web', valor: 'javascript:alert(1)', etiqueta: 'XSS' }
+    });
+    expect(badCampo.status()).toBe(400);
+
+    const nanCampo = await request.get('/api/perfiles/abc/campos', { headers });
+    expect(nanCampo.status()).toBe(400);
+
+    // bloques: rechaza javascript: URL, JSON malformado y NaN ID
+    const badBloqueUrl = await request.post(`/api/perfiles/${perfilId}/bloques`, {
+      headers,
+      data: { tipo: 'link', contenido: { url: 'javascript:alert(1)', titulo: 'Mal' } }
+    });
+    expect(badBloqueUrl.status()).toBe(400);
+
+    const badBloqueJson = await request.post(`/api/perfiles/${perfilId}/bloques`, {
+      headers,
+      data: { tipo: 'texto', contenido: '{json-roto' }
+    });
+    expect(badBloqueJson.status()).toBe(400);
+
+    const nanBloque = await request.get('/api/perfiles/abc/bloques', { headers });
+    expect(nanBloque.status()).toBe(400);
+
+    // estadisticas: rechaza NaN ID y perfil_id negativo
+    const nanStats = await request.get('/api/estadisticas/perfiles/abc/estadisticas', { headers });
+    expect(nanStats.status()).toBe(400);
+
+    const negStats = await request.post('/api/estadisticas', {
+      data: { perfil_id: -5, evento: 'visita' }
+    });
+    expect(negStats.status()).toBe(400);
   });
 });

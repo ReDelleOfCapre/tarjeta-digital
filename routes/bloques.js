@@ -5,6 +5,37 @@ const auth = require('../middleware/auth');
 const requireQuota = require('../middleware/quota');
 const { getEmbed } = require('../utils/embeds');
 
+const DANGEROUS_SCHEME_RE = /^\s*(javascript|vbscript|data):/i;
+
+const parsePositiveInt = (val) => {
+  const n = parseInt(val, 10);
+  return Number.isInteger(n) && n > 0 ? n : null;
+};
+
+const hasDangerousUrl = (obj) => {
+  if (!obj || typeof obj !== 'object') return false;
+  for (const key of ['url', 'href', 'link', 'enlace', 'cta_url']) {
+    if (typeof obj[key] === 'string' && DANGEROUS_SCHEME_RE.test(obj[key])) {
+      return true;
+    }
+  }
+  return false;
+};
+
+const parseBlockContent = (contenido) => {
+  if (contenido === undefined || contenido === null) return {};
+  if (typeof contenido === 'string') {
+    try {
+      const parsed = JSON.parse(contenido);
+      return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch {
+      return null;
+    }
+  }
+  if (typeof contenido === 'object') return { ...contenido };
+  return null;
+};
+
 // Marca el perfil como modificado (§28) para "última modificación" en el dashboard.
 const touchPerfil = async (perfilId) => {
   if (!perfilId) return;
@@ -15,7 +46,9 @@ const touchPerfil = async (perfilId) => {
 
 router.get('/perfiles/:perfilId/bloques', auth, async (req, res) => {
   try {
-    const perfilId = parseInt(req.params.perfilId, 10);
+    const perfilId = parsePositiveInt(req.params.perfilId);
+    if (!perfilId) return res.status(400).json({ error: 'ID de perfil inválido.' });
+
     const perfil = await db.prepare('SELECT usuario_id FROM perfiles WHERE id = ?').get(perfilId);
 
     if (!perfil) return res.status(404).json({ error: 'Perfil no encontrado.' });
@@ -31,23 +64,39 @@ router.get('/perfiles/:perfilId/bloques', auth, async (req, res) => {
 
 router.post('/perfiles/:perfilId/bloques', auth, requireQuota, async (req, res) => {
   try {
-    const perfilId = parseInt(req.params.perfilId, 10);
+    const perfilId = parsePositiveInt(req.params.perfilId);
+    if (!perfilId) return res.status(400).json({ error: 'ID de perfil inválido.' });
+
     const perfil = await db.prepare('SELECT usuario_id FROM perfiles WHERE id = ?').get(perfilId);
 
     if (!perfil) return res.status(404).json({ error: 'Perfil no encontrado.' });
     if (perfil.usuario_id !== req.user.id) return res.status(403).json({ error: 'Acceso denegado.' });
 
     const countRow = await db.prepare('SELECT COUNT(*) as total FROM bloques WHERE perfil_id = ?').get(perfilId);
-    const count = countRow ? countRow.total : 0;
+    const count = countRow ? Number(countRow.total) : 0;
 
     if (req.user.plan !== 'paid' && count >= 6) {
       return res.status(403).json({ error: 'Límite de bloques alcanzado en plan gratuito. Actualiza a premium.' });
     }
 
     const { tipo, contenido } = req.body;
-    let parsedContent = typeof contenido === 'string' ? JSON.parse(contenido) : contenido;
+    if (typeof tipo !== 'string' || !tipo.trim() || tipo.trim().length > 50) {
+      return res.status(400).json({ error: 'Tipo de bloque inválido.' });
+    }
 
-    if (['spotify', 'youtube', 'tweet', 'tiktok'].includes(tipo)) {
+    const parsedContent = parseBlockContent(contenido);
+    if (!parsedContent) {
+      return res.status(400).json({ error: 'Contenido JSON de bloque inválido.' });
+    }
+    if (hasDangerousUrl(parsedContent)) {
+      return res.status(400).json({ error: 'URL no permitida en el bloque.' });
+    }
+
+    // Nunca aceptar embed_html arbitrario del cliente (previene Stored XSS)
+    delete parsedContent.embed_html;
+
+    const cleanTipo = tipo.trim();
+    if (['spotify', 'youtube', 'tweet', 'tiktok'].includes(cleanTipo) && typeof parsedContent.url === 'string') {
       const embedInfo = getEmbed(parsedContent.url);
       if (embedInfo.html) {
         parsedContent.embed_html = embedInfo.html;
@@ -55,12 +104,12 @@ router.post('/perfiles/:perfilId/bloques', auth, requireQuota, async (req, res) 
     }
 
     const maxRow = await db.prepare('SELECT MAX(orden) as max FROM bloques WHERE perfil_id = ?').get(perfilId);
-    const maxOrden = (maxRow && maxRow.max) ? maxRow.max : 0;
+    const maxOrden = (maxRow && maxRow.max) ? Number(maxRow.max) : 0;
     const ordenFinal = Number.isInteger(req.body.orden) ? req.body.orden : maxOrden + 1;
 
     const result = await db.prepare(
       'INSERT INTO bloques (perfil_id, tipo, contenido, orden) VALUES (?, ?, ?, ?)'
-    ).run(perfilId, tipo, JSON.stringify(parsedContent), ordenFinal);
+    ).run(perfilId, cleanTipo, JSON.stringify(parsedContent), ordenFinal);
 
     const newBloque = await db.prepare('SELECT * FROM bloques WHERE id = ?').get(result.lastInsertRowid);
     await touchPerfil(perfilId);
@@ -73,7 +122,9 @@ router.post('/perfiles/:perfilId/bloques', auth, requireQuota, async (req, res) 
 
 router.put('/bloques/:id', auth, requireQuota, async (req, res) => {
   try {
-    const bloqueId = parseInt(req.params.id, 10);
+    const bloqueId = parsePositiveInt(req.params.id);
+    if (!bloqueId) return res.status(400).json({ error: 'ID de bloque inválido.' });
+
     const bloque = await db.prepare(`
       SELECT b.*, p.usuario_id
       FROM bloques b
@@ -85,23 +136,29 @@ router.put('/bloques/:id', auth, requireQuota, async (req, res) => {
     if (bloque.usuario_id !== req.user.id) return res.status(403).json({ error: 'Acceso denegado.' });
 
     const { contenido, visible, orden } = req.body;
-    let contentToSave = contenido;
+    let contentToSave = bloque.contenido;
 
-    if (contenido) {
-      let parsedContent = typeof contenido === 'string' ? JSON.parse(contenido) : contenido;
-      if (['spotify', 'youtube', 'tweet', 'tiktok'].includes(bloque.tipo) && parsedContent.url) {
+    if (contenido !== undefined && contenido !== null) {
+      const parsedContent = parseBlockContent(contenido);
+      if (!parsedContent) {
+        return res.status(400).json({ error: 'Contenido JSON de bloque inválido.' });
+      }
+      if (hasDangerousUrl(parsedContent)) {
+        return res.status(400).json({ error: 'URL no permitida en el bloque.' });
+      }
+
+      delete parsedContent.embed_html;
+      if (['spotify', 'youtube', 'tweet', 'tiktok'].includes(bloque.tipo) && typeof parsedContent.url === 'string') {
         const embedInfo = getEmbed(parsedContent.url);
         if (embedInfo.html) {
           parsedContent.embed_html = embedInfo.html;
         }
       }
       contentToSave = JSON.stringify(parsedContent);
-    } else {
-      contentToSave = bloque.contenido;
     }
 
     const visibleToSave = visible !== undefined ? (visible ? 1 : 0) : bloque.visible;
-    const ordenToSave = orden !== undefined ? orden : bloque.orden;
+    const ordenToSave = Number.isInteger(orden) ? orden : bloque.orden;
 
     await db.prepare(
       'UPDATE bloques SET contenido = ?, visible = ?, orden = ? WHERE id = ?'
@@ -118,7 +175,9 @@ router.put('/bloques/:id', auth, requireQuota, async (req, res) => {
 
 router.post('/bloques/:id/duplicar', auth, requireQuota, async (req, res) => {
   try {
-    const bloqueId = parseInt(req.params.id, 10);
+    const bloqueId = parsePositiveInt(req.params.id);
+    if (!bloqueId) return res.status(400).json({ error: 'ID de bloque inválido.' });
+
     const bloque = await db.prepare(`
       SELECT b.*, p.usuario_id
       FROM bloques b
@@ -129,8 +188,14 @@ router.post('/bloques/:id/duplicar', auth, requireQuota, async (req, res) => {
     if (!bloque) return res.status(404).json({ error: 'Bloque no encontrado.' });
     if (bloque.usuario_id !== req.user.id) return res.status(403).json({ error: 'Acceso denegado.' });
 
+    const countRow = await db.prepare('SELECT COUNT(*) as total FROM bloques WHERE perfil_id = ?').get(bloque.perfil_id);
+    const count = countRow ? Number(countRow.total) : 0;
+    if (req.user.plan !== 'paid' && count >= 6) {
+      return res.status(403).json({ error: 'Límite de bloques alcanzado en plan gratuito. Actualiza a premium.' });
+    }
+
     const maxRow = await db.prepare('SELECT MAX(orden) as max FROM bloques WHERE perfil_id = ?').get(bloque.perfil_id);
-    const maxOrden = (maxRow && maxRow.max) ? maxRow.max : 0;
+    const maxOrden = (maxRow && maxRow.max) ? Number(maxRow.max) : 0;
 
     const result = await db.prepare(
       'INSERT INTO bloques (perfil_id, tipo, contenido, visible, orden) VALUES (?, ?, ?, ?, ?)'
@@ -145,10 +210,13 @@ router.post('/bloques/:id/duplicar', auth, requireQuota, async (req, res) => {
   }
 });
 
-router.delete('/bloques/:id', auth, requireQuota, async (req, res) => {  try {
-    const bloqueId = parseInt(req.params.id, 10);
+router.delete('/bloques/:id', auth, requireQuota, async (req, res) => {
+  try {
+    const bloqueId = parsePositiveInt(req.params.id);
+    if (!bloqueId) return res.status(400).json({ error: 'ID de bloque inválido.' });
+
     const bloque = await db.prepare(`
-      SELECT b.id, p.usuario_id
+      SELECT b.id, b.perfil_id, p.usuario_id
       FROM bloques b
       JOIN perfiles p ON b.perfil_id = p.id
       WHERE b.id = ?
@@ -168,19 +236,23 @@ router.delete('/bloques/:id', auth, requireQuota, async (req, res) => {  try {
 
 router.put('/perfiles/:perfilId/bloques/reorder', auth, requireQuota, async (req, res) => {
   try {
-    const perfilId = parseInt(req.params.perfilId, 10);
+    const perfilId = parsePositiveInt(req.params.perfilId);
+    if (!perfilId) return res.status(400).json({ error: 'ID de perfil inválido.' });
+
     const perfil = await db.prepare('SELECT usuario_id FROM perfiles WHERE id = ?').get(perfilId);
 
     if (!perfil) return res.status(404).json({ error: 'Perfil no encontrado.' });
     if (perfil.usuario_id !== req.user.id) return res.status(403).json({ error: 'Acceso denegado.' });
 
     const { orden } = req.body;
-    if (!Array.isArray(orden)) {
+    if (!Array.isArray(orden) || orden.length > 200) {
       return res.status(400).json({ error: 'Formato de orden inválido.' });
     }
 
     for (let i = 0; i < orden.length; i++) {
-      await db.prepare('UPDATE bloques SET orden = ? WHERE id = ? AND perfil_id = ?').run(i, orden[i], perfilId);
+      const id = parsePositiveInt(orden[i]);
+      if (!id) continue;
+      await db.prepare('UPDATE bloques SET orden = ? WHERE id = ? AND perfil_id = ?').run(i, id, perfilId);
     }
 
     await touchPerfil(perfilId);

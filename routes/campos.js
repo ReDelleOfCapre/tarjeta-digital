@@ -16,12 +16,20 @@ const TIPOS_VALIDOS = [
   'otro'
 ];
 
+const DANGEROUS_SCHEME_RE = /^\s*(javascript|vbscript|data):/i;
+const parsePositiveInt = (val) => {
+  const n = parseInt(val, 10);
+  return Number.isInteger(n) && n > 0 ? n : null;
+};
+
 /**
  * GET /api/perfiles/:id/campos
  */
 router.get('/perfiles/:id/campos', auth, async (req, res) => {
   try {
-    const perfilId = parseInt(req.params.id, 10);
+    const perfilId = parsePositiveInt(req.params.id);
+    if (!perfilId) return res.status(400).json({ error: 'ID de perfil inválido.' });
+
     const perfil = await db.prepare('SELECT * FROM perfiles WHERE id = ?').get(perfilId);
     if (!perfil) return res.status(404).json({ error: 'Perfil no encontrado.' });
     if (perfil.usuario_id !== req.user.id) return res.status(403).json({ error: 'No autorizado.' });
@@ -44,8 +52,12 @@ router.post(
   checkPlanLimit('campo'),
   [
     body('tipo').isIn(TIPOS_VALIDOS).withMessage(`Tipo inválido. Tipos permitidos: ${TIPOS_VALIDOS.join(', ')}`),
-    body('valor').notEmpty().withMessage('El valor es obligatorio.').trim(),
-    body('etiqueta').optional().trim(),
+    body('valor')
+      .notEmpty().withMessage('El valor es obligatorio.')
+      .trim()
+      .isLength({ max: 1000 }).withMessage('El valor no puede exceder 1000 caracteres.')
+      .custom((v) => !DANGEROUS_SCHEME_RE.test(v)).withMessage('Esquema de URL no permitido.'),
+    body('etiqueta').optional().trim().isLength({ max: 120 }).withMessage('La etiqueta no puede exceder 120 caracteres.'),
     body('orden').optional().isInt().withMessage('El orden debe ser un número entero.').toInt()
   ],
   async (req, res) => {
@@ -58,7 +70,9 @@ router.post(
         });
       }
 
-      const perfilId = parseInt(req.params.id, 10);
+      const perfilId = parsePositiveInt(req.params.id);
+      if (!perfilId) return res.status(400).json({ error: 'ID de perfil inválido.' });
+
       const perfil = await db.prepare('SELECT * FROM perfiles WHERE id = ?').get(perfilId);
       if (!perfil) return res.status(404).json({ error: 'Perfil no encontrado.' });
       if (perfil.usuario_id !== req.user.id) return res.status(403).json({ error: 'No tienes permiso para modificar este perfil.' });
@@ -88,8 +102,13 @@ router.put(
   requireQuota,
   [
     body('tipo').optional().isIn(TIPOS_VALIDOS).withMessage(`Tipo inválido. Tipos permitidos: ${TIPOS_VALIDOS.join(', ')}`),
-    body('valor').optional().notEmpty().withMessage('El valor no puede estar vacío.').trim(),
-    body('etiqueta').optional().trim(),
+    body('valor')
+      .optional()
+      .notEmpty().withMessage('El valor no puede estar vacío.')
+      .trim()
+      .isLength({ max: 1000 }).withMessage('El valor no puede exceder 1000 caracteres.')
+      .custom((v) => !DANGEROUS_SCHEME_RE.test(v)).withMessage('Esquema de URL no permitido.'),
+    body('etiqueta').optional().trim().isLength({ max: 120 }).withMessage('La etiqueta no puede exceder 120 caracteres.'),
     body('orden').optional().isInt().withMessage('El orden debe ser un número entero.').toInt()
   ],
   async (req, res) => {
@@ -102,7 +121,8 @@ router.put(
         });
       }
 
-      const campoId = parseInt(req.params.id, 10);
+      const campoId = parsePositiveInt(req.params.id);
+      if (!campoId) return res.status(400).json({ error: 'ID de campo inválido.' });
 
       const campo = await db.prepare(`
         SELECT c.*, p.usuario_id
@@ -145,7 +165,8 @@ router.put(
  */
 router.delete('/campos/:id', auth, requireQuota, async (req, res) => {
   try {
-    const campoId = parseInt(req.params.id, 10);
+    const campoId = parsePositiveInt(req.params.id);
+    if (!campoId) return res.status(400).json({ error: 'ID de campo inválido.' });
 
     const campo = await db.prepare(`
       SELECT c.*, p.usuario_id
