@@ -38,11 +38,12 @@
   --info: #1A5FB4;
   --info-bg: rgba(26, 95, 180, 0.10);
 
-  /* --- Typography Scale (Official Apple iOS 18/27 HIG System) --- */
-  --font-apple: "SF Pro Text", "SF Pro Display", -apple-system, BlinkMacSystemFont, "SF Pro Icons", "Inter", system-ui, sans-serif;
-  --font-display: "SF Pro Display", "Space Grotesk", -apple-system, BlinkMacSystemFont, "SF Pro Icons", sans-serif;
-  --font-heading: "SF Pro Display", "Space Grotesk", -apple-system, BlinkMacSystemFont, "SF Pro Icons", sans-serif;
-  --font-body: "SF Pro Text", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Icons", system-ui, sans-serif;
+  /* --- Typography Scale (Official Apple iOS 18/27 HIG System + Fontshare Studio) --- */
+  --font-apple: "SF Pro Text", "General Sans", "SF Pro Display", -apple-system, BlinkMacSystemFont, "SF Pro Icons", "Inter", system-ui, sans-serif;
+  --font-display: "SF Pro Display", "Cabinet Grotesk", "Space Grotesk", -apple-system, BlinkMacSystemFont, "SF Pro Icons", sans-serif;
+  --font-heading: "SF Pro Display", "Cabinet Grotesk", "Space Grotesk", -apple-system, BlinkMacSystemFont, "SF Pro Icons", sans-serif;
+  --font-body: "SF Pro Text", "General Sans", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Icons", system-ui, sans-serif;
+  --font-editorial: "Clash Display", "Cabinet Grotesk", "SF Pro Display", sans-serif;
   --font-family: var(--font-body);
   --font-mono: "JetBrains Mono", SFMono-Regular, Menlo, monospace;
 

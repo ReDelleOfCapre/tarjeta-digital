@@ -3,12 +3,17 @@ const path = require('path');
 
 const SKILLS_ROOT = 'C:/Users/gpprz/.gemini/config/skills';
 const CREADORES_DATA = 'C:/Users/gpprz/.gemini/antigravity/scratch/motion-studio/data/creadores-ia-gratis.json';
+const MOTION_HUB_EXPORT = 'C:/Users/gpprz/.gemini/antigravity/scratch/motion-studio/public/hub-data.json';
 
 function readJson(rel) {
   return JSON.parse(fs.readFileSync(path.join(SKILLS_ROOT, rel), 'utf8'));
 }
 
 function getMotionHubStats() {
+  if (fs.existsSync(MOTION_HUB_EXPORT)) {
+    const exported = JSON.parse(fs.readFileSync(MOTION_HUB_EXPORT, 'utf8'));
+    if (exported && exported.stats) return exported.stats;
+  }
   const codearia = readJson('codearia-animations/catalog.json');
   const awesome = readJson('awesome-video-prompts/data.json').entries || [];
   const motif = (readJson('motif-createmotion/explore-page-1.json').catalog || {}).entries || [];
