@@ -57,6 +57,7 @@
 
   function loadDemoData() {
     profileSelect.innerHTML = '<option value="demo">Tarjeta Demo VYNK (Personal)</option>';
+    window.dispatchEvent(new CustomEvent('vynk:profile-change', { detail: { perfilId: 'demo' } }));
     setStat('stat-visits', '1,420');
     setStat('stat-interactions', '389');
     setStat('stat-conversion', '27%');
@@ -132,6 +133,7 @@
 
   function loadAnalytics(perfilId) {
     if (!perfilId) return;
+    window.dispatchEvent(new CustomEvent('vynk:profile-change', { detail: { perfilId: String(perfilId) } }));
 
     api('/estadisticas/perfiles/' + perfilId + '/estadisticas')
       .then(function(data) {

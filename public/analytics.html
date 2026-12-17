@@ -184,9 +184,72 @@
     }
 
     @media print {
-      .navbar, .back-link, .export-toolbar, #toast-container { display: none !important; }
+      .navbar, .back-link, .export-toolbar, .leads-toolbar, .lead-actions, #toast-container { display: none !important; }
       body.dashboard-page { background: #fff !important; color: #111 !important; }
       .stat-card-glass, .chart-card, .activity-feed { border: 1px solid #ddd !important; box-shadow: none !important; }
+    }
+
+    .leads-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: var(--space-md);
+    }
+    .leads-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .leads-count-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(92, 72, 230, 0.16);
+      color: #A78BFA;
+      border: 1px solid rgba(92, 72, 230, 0.35);
+    }
+    .leads-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .leads-search-input {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text);
+      padding: 7px 12px;
+      font-size: var(--font-sm);
+      font-family: inherit;
+      min-width: 210px;
+      outline: none;
+    }
+    .leads-search-input:focus {
+      border-color: var(--accent, #5C48E6);
+    }
+    .lead-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .lead-item:last-child { border-bottom: none; }
+    .lead-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .lead-name { font-weight: 600; color: var(--text); font-size: 0.95rem; }
+    .lead-email { font-size: 0.85rem; color: var(--text-muted); word-break: break-all; }
+    .lead-meta { font-size: 0.78rem; color: var(--text-muted); }
+    .lead-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .lead-btn-delete.is-confirming {
+      background: rgba(239, 68, 68, 0.2) !important;
+      border-color: rgba(239, 68, 68, 0.6) !important;
+      color: #FCA5A5 !important;
     }
 
   </style>
@@ -269,6 +332,23 @@
         <!-- Tendencia datos renderizados como lista -->
       </ul>
     </div>
+
+    <!-- VYNK Lead Inbox (Mini-CRM) -->
+    <section class="activity-feed" id="vynk-lead-inbox" style="margin-top: var(--space-lg);" aria-label="Contactos capturados">
+      <div class="leads-header-row">
+        <div class="leads-title-wrap">
+          <div class="activity-header" style="margin-bottom:0">Contactos Capturados (Leads)</div>
+          <span class="leads-count-badge" id="leads-count-badge">0</span>
+        </div>
+        <div class="leads-toolbar">
+          <input type="search" id="leads-search-input" class="leads-search-input" placeholder="Buscar por nombre o correo..." aria-label="Buscar contactos capturados">
+          <button type="button" id="btn-export-leads-csv" class="ms-pill" style="cursor:pointer">Exportar Leads CSV</button>
+        </div>
+      </div>
+      <ul class="activity-list" id="leads-list">
+        <li class="activity-item"><div class="activity-date">Cargando contactos...</div></li>
+      </ul>
+    </section>
   </div>
 
   <div class="toast-container" id="toast-container"></div>
@@ -279,6 +359,7 @@
 <script src="js/app.js"></script>
 <script src="js/analytics.js?v=20261208"></script>
 <script src="js/vynk-analytics-export.js"></script>
+<script src="js/vynk-lead-inbox.js"></script>
   <script src="js/vynk-motion.js?v=20261208e" defer></script>
 </body>
 </html>

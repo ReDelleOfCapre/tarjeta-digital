@@ -12,16 +12,35 @@ const subscribeLimiter = rateLimit({
   message: { error: 'Demasiados intentos. Intenta de nuevo en unos minutos.' }
 });
 
+const STRICT_INT_RE = /^[1-9]\d*$/;
+const STRICT_EMAIL_RE = /^[^\s@?&#<>",;]+@[^\s@?&#<>",;]+\.[^\s@?&#<>",;]+$/;
+
+function parseStrictPositiveInt(raw) {
+  const s = String(raw || '').trim();
+  if (!STRICT_INT_RE.test(s)) return null;
+  const n = Number(s);
+  return Number.isSafeInteger(n) && n > 0 ? n : null;
+}
+
 router.post('/perfiles/:perfilId/suscribir', subscribeLimiter, async (req, res) => {
-  const perfilId = parseInt(req.params.perfilId, 10);
+  const perfilId = parseStrictPositiveInt(req.params.perfilId);
+  if (!perfilId) {
+    return res.status(400).json({ error: 'ID de perfil inválido.' });
+  }
+
   const rawEmail = String((req.body && req.body.email) || '').trim().toLowerCase();
   const rawNombre = String((req.body && req.body.nombre) || '').trim().slice(0, 140);
 
-  if (!rawEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail)) {
+  if (!rawEmail || rawEmail.length > 254 || !STRICT_EMAIL_RE.test(rawEmail)) {
     return res.status(400).json({ error: 'Ingresa un correo electrónico válido.' });
   }
 
   try {
+    const perfil = await db.prepare('SELECT id FROM perfiles WHERE id = ?').get(perfilId);
+    if (!perfil) {
+      return res.status(404).json({ error: 'Perfil no encontrado.' });
+    }
+
     await db.prepare(
       'INSERT INTO suscriptores (perfil_id, email, nombre) VALUES (?, ?, ?)'
     ).run(perfilId, rawEmail, rawNombre || null);
@@ -37,17 +56,24 @@ router.post('/perfiles/:perfilId/suscribir', subscribeLimiter, async (req, res) 
 
 router.get('/perfiles/:perfilId/suscriptores', auth, async (req, res) => {
   try {
-    const perfilId = parseInt(req.params.perfilId, 10);
+    const perfilId = parseStrictPositiveInt(req.params.perfilId);
+    if (!perfilId) return res.status(400).json({ error: 'ID de perfil inválido.' });
+
     const perfil = await db.prepare('SELECT usuario_id FROM perfiles WHERE id = ?').get(perfilId);
 
     if (!perfil) return res.status(404).json({ error: 'Perfil no encontrado.' });
     if (perfil.usuario_id !== req.user.id) return res.status(403).json({ error: 'Acceso denegado.' });
 
-    const suscriptores = await db.prepare(
-      'SELECT * FROM suscriptores WHERE perfil_id = ? ORDER BY fecha DESC'
+    const rows = await db.prepare(
+      'SELECT id, perfil_id, email, nombre, fecha FROM suscriptores WHERE perfil_id = ? ORDER BY fecha DESC LIMIT 501'
     ).all(perfilId);
 
-    res.json(suscriptores);
+    if (rows.length > 500) {
+      res.setHeader('X-Leads-Truncated', 'true');
+      return res.json(rows.slice(0, 500));
+    }
+
+    res.json(rows);
   } catch (err) {
     console.error('Error listando suscriptores:', err);
     res.status(500).json({ error: 'Error al listar suscriptores' });
@@ -56,7 +82,9 @@ router.get('/perfiles/:perfilId/suscriptores', auth, async (req, res) => {
 
 router.delete('/suscriptores/:id', auth, async (req, res) => {
   try {
-    const subId = parseInt(req.params.id, 10);
+    const subId = parseStrictPositiveInt(req.params.id);
+    if (!subId) return res.status(400).json({ error: 'ID de suscriptor inválido.' });
+
     const sub = await db.prepare(`
       SELECT s.id, p.usuario_id
       FROM suscriptores s
