@@ -1,7 +1,7 @@
 # VYNK — DESIGN.md (Canonical Design System Specification)
 
 > Fuente única de verdad visual y de movimiento para **VYNK / TarjetaDigital**.
-> Combina Apple HIG (`tokens.css`), **MotionSites.ai** (biseles iluminados, spotlight `@property`, sheen especular), **Curated.design** (escalonado tonal oscuro `#171717` → `#202020`, marcos `inset` hairline), **Learclass Visual Design** (jerarquía 3 niveles, contraste WCAG) y **Motion Doctrine / Seam Craft** (curvas continuas, cero flashes, accesibilidad total).
+> Combina Apple HIG (`tokens.css`), **ADN Fusionado 18×1** (`Recent`, `On Design`, `Mobbin`, `60 FPS`, `Base UI`, `Modulify`, `Horizon X`, `Footer Design`, `Font in Logo`, `Iconly`, `Logo to Use`, `Background Supply`, `Posts.design`, `Wonderlist`, `Motion`, `Paper Shaders`), **MotionSites.ai** (biseles iluminados, spotlight `@property`, sheen especular), **Curated.design** (escalonado tonal oscuro `#171717` → `#202020`, marcos `inset` hairline), **Learclass Visual Design** (jerarquía 3 niveles, contraste WCAG) y **Motion Doctrine / Seam Craft** (curvas continuas, cero flashes, accesibilidad total).
 
 ---
 

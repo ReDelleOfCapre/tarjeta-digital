@@ -454,6 +454,26 @@ body {
   --vynk-motion-base: var(--vynk-motion-3) var(--ease-apple);
   --vynk-motion-slow: var(--vynk-motion-4) var(--ease-magnetic);
   --vynk-ease: var(--ease-apple);
+
+  /* ============================================================
+     ADN FUSIONADO 18×1 (Recent · Mobbin · 60fps · Base UI · Wonderlist · Footer.design)
+     ============================================================ */
+  --dna-ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --dna-surface-1: #FFFFFF;
+  --dna-surface-2: #F8F9FB;
+  --dna-surface-3: #EEF1F6;
+  --dna-hairline: rgba(29, 29, 31, 0.08);
+  --dna-hairline-strong: rgba(29, 29, 31, 0.16);
+  --dna-ring-focus: 0 0 0 3px rgba(23, 59, 99, 0.28);
+}
+
+html[data-theme="dark"] {
+  --dna-surface-1: #111520;
+  --dna-surface-2: #171D2B;
+  --dna-surface-3: #1E2638;
+  --dna-hairline: rgba(255, 255, 255, 0.08);
+  --dna-hairline-strong: rgba(255, 255, 255, 0.16);
+  --dna-ring-focus: 0 0 0 3px rgba(127, 174, 232, 0.35);
 }
 
 /* === FOCUS-ADJECTIVE (accesibilidad) — cascade global === */

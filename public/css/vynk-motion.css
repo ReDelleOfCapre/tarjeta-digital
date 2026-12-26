@@ -648,3 +648,111 @@ button,
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   ADN FUSIONADO 18×1 LAYER (2026-12-26)
+   Paper Shaders CSS Grain · 60fps Masked Reveal · Footer Design Statement
+   ========================================================================== */
+
+/* 1. Paper-style Subtle Grain Atmosphere (Zero-dependency, GPU-safe) */
+.dna-grain {
+  position: relative;
+}
+
+.dna-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+
+/* 2. 60fps Masked Editorial Reveal */
+.dna-mask-line {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.dna-mask-line > span {
+  display: inline-block;
+  transform: translate3d(0, 100%, 0);
+  opacity: 0;
+  animation: dna-mask-up 640ms var(--dna-ease-expo, cubic-bezier(0.16, 1, 0.3, 1)) forwards;
+}
+
+@keyframes dna-mask-up {
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+/* 3. Footer Design Editorial Statement & Live Status Pill */
+.vynk-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+  color: var(--ink-soft, #6E6E73);
+  background: var(--dna-surface-1, #FFFFFF);
+  border: 1px solid var(--dna-hairline, rgba(29, 29, 31, 0.08));
+  box-shadow: 0 2px 8px -4px rgba(15, 44, 78, 0.12);
+}
+
+.vynk-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--success, #1F8A4C);
+  box-shadow: 0 0 0 3px rgba(31, 138, 76, 0.18);
+  animation: dna-status-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes dna-status-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(31, 138, 76, 0.18); }
+  50% { box-shadow: 0 0 0 6px rgba(31, 138, 76, 0.06); }
+}
+
+.vynk-footer-statement {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--dna-hairline, rgba(29, 29, 31, 0.08));
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.vynk-footer-wordmark {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(36px, 6.5vw, 72px);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: var(--ink, #1D1D1F);
+  opacity: 0.09;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* 4. Reduced Motion Safety (Mandatory) */
+@media (prefers-reduced-motion: reduce) {
+  .dna-mask-line > span {
+    transform: none !important;
+    opacity: 1 !important;
+    animation: none !important;
+  }
+  .vynk-status-dot {
+    animation: none !important;
+  }
+}

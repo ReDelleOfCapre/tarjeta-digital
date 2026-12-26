@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>VYNK — Tu identidad digital. Sin límites.</title>
+<meta name="description" content="Crea tu tarjeta de contacto digital inteligente con QR, enlace corto y tarjeta física NFC. Comparte en un toque, captura leads y mide tu impacto en tiempo real.">
+<meta property="og:title" content="VYNK — Tu identidad digital. Sin límites.">
+<meta property="og:description" content="Tarjetas de contacto digitales inteligentes con NFC, QR y analítica en tiempo real para profesionales y empresas.">
+<meta property="og:image" content="/img/vynk-hero-nfc.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="favicon.svg">
 <meta name="apple-mobile-web-app-title" content="VYNK">
@@ -15,8 +21,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css">
-<link rel="stylesheet" href="css/vynk-motion.css?v=20261208e">
+<link rel="stylesheet" href="css/tokens.css?v=20261226adn18">
+<link rel="stylesheet" href="css/vynk-motion.css?v=20261226adn18">
 <link rel="stylesheet" href="css/vynk-unified.css?v=20261215vynk">
 <style>
   :root{
@@ -308,11 +314,11 @@
 
 <main id="top">
 
-  <section class="hero">
+  <section class="hero dna-grain">
     <div class="mesh"></div>
     <div class="wrap hero-inner">
       <span class="eyebrow">Identidad digital</span>
-      <h1>Tu identidad digital.<br>Sin límites.</h1>
+      <h1><span class="dna-mask-line"><span>Tu identidad digital.</span></span><br><span class="dna-mask-line"><span style="animation-delay:90ms">Sin límites.</span></span></h1>
       <p class="lede">Crea tu tarjeta digital, comparte por NFC y cobra por tus productos — todo en un link, diseñado para creadores y profesionales que exigen más.</p>
       <div class="hero-ctas">
         <a class="btn btn-primary" href="#auth" data-tab="register">Crear cuenta gratis</a>
@@ -348,10 +354,10 @@
       </div>
 
       <div class="carousel-filter-tabs" style="display:flex;gap:10px;justify-content:center;margin-bottom:28px;flex-wrap:wrap">
-        <button type="button" class="carousel-tab active" onclick="filterShowcase('all')" style="padding:8px 18px;border-radius:100px;background:var(--accent-blue);color:#fff;border:none;font-weight:600;font-size:0.85rem;cursor:pointer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:0.9em;height:0.9em;vertical-align:-0.1em;margin-right:6px"><path d="m12 3 1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6z"/><path d="M19 14l.8 2.2L22 17l-2.2.8L19 20l-.8-2.2L16 17l2.2-.8z"/></svg>Todos</button>
-        <button type="button" class="carousel-tab" onclick="filterShowcase('food')" style="padding:8px 18px;border-radius:100px;background:rgba(255,255,255,0.06);color:var(--text-secondary);border:1px solid rgba(255,255,255,0.1);font-weight:600;font-size:0.85rem;cursor:pointer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:0.9em;height:0.9em;vertical-align:-0.1em;margin-right:6px"><path d="M3 2v7a2 2 0 0 0 4 0V2"/><path d="M5 2v20"/><path d="M16 2c-1.5 1-2 4-2 6s.5 4 2 5v9"/><path d="M16 2c1.5 1 2 4 2 6s-.5 4-2 5"/></svg>Taquerías & Restaurantes</button>
-        <button type="button" class="carousel-tab" onclick="filterShowcase('health')" style="padding:8px 18px;border-radius:100px;background:rgba(255,255,255,0.06);color:var(--text-secondary);border:1px solid rgba(255,255,255,0.1);font-weight:600;font-size:0.85rem;cursor:pointer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:0.9em;height:0.9em;vertical-align:-0.1em;margin-right:6px"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>Nutrición & Salud</button>
-        <button type="button" class="carousel-tab" onclick="filterShowcase('creators')" style="padding:8px 18px;border-radius:100px;background:rgba(255,255,255,0.06);color:var(--text-secondary);border:1px solid rgba(255,255,255,0.1);font-weight:600;font-size:0.85rem;cursor:pointer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:0.9em;height:0.9em;vertical-align:-0.1em;margin-right:6px"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Creadores & DJs</button>
+        <button type="button" class="carousel-tab active" onclick="filterShowcase('all', this)" style="padding:8px 18px;border-radius:100px;font-weight:600;font-size:0.85rem;cursor:pointer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:0.9em;height:0.9em;vertical-align:-0.1em;margin-right:6px"><path d="m12 3 1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6z"/><path d="M19 14l.8 2.2L22 17l-2.2.8L19 20l-.8-2.2L16 17l2.2-.8z"/></svg>Todos</button>
+        <button type="button" class="carousel-tab" onclick="filterShowcase('food', this)" style="padding:8px 18px;border-radius:100px;font-weight:600;font-size:0.85rem;cursor:pointer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:0.9em;height:0.9em;vertical-align:-0.1em;margin-right:6px"><path d="M3 2v7a2 2 0 0 0 4 0V2"/><path d="M5 2v20"/><path d="M16 2c-1.5 1-2 4-2 6s.5 4 2 5v9"/><path d="M16 2c1.5 1 2 4 2 6s-.5 4-2 5"/></svg>Taquerías & Restaurantes</button>
+        <button type="button" class="carousel-tab" onclick="filterShowcase('health', this)" style="padding:8px 18px;border-radius:100px;font-weight:600;font-size:0.85rem;cursor:pointer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:0.9em;height:0.9em;vertical-align:-0.1em;margin-right:6px"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>Nutrición & Salud</button>
+        <button type="button" class="carousel-tab" onclick="filterShowcase('creators', this)" style="padding:8px 18px;border-radius:100px;font-weight:600;font-size:0.85rem;cursor:pointer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:0.9em;height:0.9em;vertical-align:-0.1em;margin-right:6px"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Creadores & DJs</button>
       </div>
 
       <div class="showcase-track-wrap" style="display:flex;gap:20px;overflow-x:auto;padding-bottom:16px;scrollbar-width:none">
@@ -595,13 +601,17 @@
           <span>VYNK</span>
         </a>
         <p style="color:var(--ink-soft); font-size:13.5px; max-width:280px;">Tu identidad digital. Sin límites. Hecho con <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true" style="width:1em;height:1em;vertical-align:-0.15em;color:#E91E63"><path d="M12 21s-7-7.5-7-12a4.6 4.6 0 0 1 8.4-2.5A4.6 4.6 0 0 1 19 9c0 4.5-7 12-7 12z"/></svg> en México.</p>
+        <div class="vynk-status-pill" aria-label="Estado de la plataforma">
+          <span class="vynk-status-dot" aria-hidden="true"></span>
+          <span>NFC · QR · IA activos</span>
+        </div>
       </div>
       <div>
         <h4>Producto</h4>
         <ul>
           <li><a href="#features">Features</a></li>
           <li><a href="#precios">Precios</a></li>
-          <li><a href="#features">Blog &amp; novedades</a></li>
+          <li><a href="planes.html">Planes y NFC</a></li>
         </ul>
       </div>
       <div>
@@ -613,9 +623,12 @@
         </ul>
       </div>
     </div>
-    <div class="foot-bottom">
-      <span>© 2026 VYNK. Todos los derechos reservados.</span>
-      <span>Centro de Identidad Digital Enterprise</span>
+    <div class="vynk-footer-statement">
+      <div class="vynk-footer-wordmark" aria-hidden="true">VYNK</div>
+      <div class="foot-bottom" style="border-top:none; padding-top:0; margin-top:0; gap:18px;">
+        <span>© 2026 VYNK. Todos los derechos reservados.</span>
+        <span>Centro de Identidad Digital Enterprise</span>
+      </div>
     </div>
   </div>
 </footer>
@@ -626,16 +639,14 @@
     header.classList.toggle('scrolled', window.scrollY > 8);
   });
 
-  window.filterShowcase = function(cat) {
+  window.filterShowcase = function(cat, triggerEl) {
+    const activeBtn = triggerEl || (typeof event !== 'undefined' && event && event.target);
     document.querySelectorAll('.carousel-tab').forEach(t => {
-      t.style.background = 'rgba(255,255,255,0.06)';
-      t.style.color = 'var(--text-secondary)';
-      t.style.border = '1px solid rgba(255,255,255,0.1)';
+      t.classList.remove('active');
+      t.removeAttribute('style');
     });
-    if (event && event.target) {
-      event.target.style.background = 'var(--accent-blue)';
-      event.target.style.color = '#fff';
-      event.target.style.border = 'none';
+    if (activeBtn && activeBtn.classList) {
+      activeBtn.classList.add('active');
     }
     document.querySelectorAll('.showcase-card-item').forEach(card => {
       if (cat === 'all' || card.classList.contains(cat)) {
